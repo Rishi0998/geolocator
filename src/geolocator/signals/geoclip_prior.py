@@ -87,27 +87,30 @@ def vmf_log_prob(
     return float(kappa * (cos_theta - 1.0))  # Normalized relative to peak at 0
 
 
-def generate_multi_crops(image_bytes: bytes) -> List[Image.Image]:
-    """Generate 5 standard multi-scale crops: full image, center crop, and 4 quadrants."""
+def generate_multi_crops(image_bytes: bytes, crop_count: int = 6) -> List[Image.Image]:
+    """Generate multi-scale crops (1 crop for FAST, 6 crops for ACCURATE)."""
     try:
         with Image.open(io.BytesIO(image_bytes)) as img:
             rgb = img.convert("RGB")
-            w, h = rgb.size
-            crops = [rgb]  # Full image
+            if crop_count <= 1:
+                return [rgb]
 
-            # Center crop (60% width and height)
+            w, h = rgb.size
+            crops = [rgb]  # Full image (1)
+
+            # Center crop (60% width and height) (2)
             cw, ch = int(w * 0.6), int(h * 0.6)
             left = (w - cw) // 2
             top = (h - ch) // 2
             crops.append(rgb.crop((left, top, left + cw, top + ch)))
 
-            # Four quadrants (with slight 10% overlap)
+            # Four quadrants (3, 4, 5, 6)
             hw, hh = int(w * 0.55), int(h * 0.55)
             crops.append(rgb.crop((0, 0, hw, hh)))  # Top-left
             crops.append(rgb.crop((w - hw, 0, w, hh)))  # Top-right
             crops.append(rgb.crop((0, h - hh, hw, h)))  # Bottom-left
             crops.append(rgb.crop((w - hw, h - hh, w, h)))  # Bottom-right
-            return crops
+            return crops[:crop_count]
     except Exception:
         # Fallback to minimal synthetic image
         return [Image.new("RGB", (224, 224), color=(128, 128, 128))]
@@ -121,11 +124,20 @@ async def run(
     top_k: int = 50,
 ) -> SignalResult:
     """Predict global coordinate distribution using GeoCLIP and project onto H3 cells."""
+    import time
+
     mode = get_geoclip_mode()
+
+    t_load_start = time.perf_counter()
     model = get_geoclip_model() if mode == "real" else None
+    model_load_ms = (time.perf_counter() - t_load_start) * 1000
+
+    # Configure crop count based on execution mode (1 for FAST, 6 for ACCURATE)
+    crop_count = 1 if ctx.mode.value == "fast" else 6
+    crops = generate_multi_crops(image.data, crop_count=crop_count)
 
     cell_log_probs: Dict[str, float] = {}
-    crops = generate_multi_crops(image.data)
+    t_infer_start = time.perf_counter()
 
     if model is not None and mode == "real":
         # Real GeoCLIP neural inference
@@ -153,6 +165,8 @@ async def run(
                             cell_log_probs[c] = weighted_logp
         except Exception:
             cell_log_probs = {}
+
+    inference_ms = (time.perf_counter() - t_infer_start) * 1000
 
     active_mode = (
         "real" if (mode == "real" and model is not None and len(cell_log_probs) > 0) else "mock"
@@ -187,6 +201,8 @@ async def run(
             "top_cell": best_cell,
             "evaluated_cells_count": len(cell_log_probs),
             "multi_crop_count": len(crops),
+            "model_load_ms": round(model_load_ms, 2),
+            "inference_ms": round(inference_ms, 2),
         },
     )
 

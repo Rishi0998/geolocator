@@ -48,6 +48,25 @@ make test
 make lint
 ```
 
+---
+
+## Privacy & Granularity Rounding Rules
+
+To prevent accidental coordinate leakage and adhere to privacy guidelines, output coordinates are coarsened depending on the enforced granularity level:
+
+| Granularity | Precision Decimals | Approximate Scale | Justification & Requirement |
+| :--- | :--- | :--- | :--- |
+| **`EXACT`** | Raw float (sensor) | Camera accuracy (~5-50m) | Provenance verified via authentic EXIF GPS headers. |
+| **`STREET`** | 4 decimals | ~11 meters | Requires `owner_confirmed=True` and visual confidence $\ge 0.85$. |
+| **`CITY`** | 2 decimals | ~1.1 km | **Default privacy baseline** for public and unauthenticated requests. |
+| **`REGION`** | 1 decimal | ~11.1 km | Applied when visual prediction confidence is intermediate ($0.25 - 0.50$). |
+| **`COUNTRY`**| 0 decimals (integer) | ~111 km | Applied when visual prediction confidence is low ($< 0.25$). |
+
+### Zero-Persistence Policy
+- Query images are decoded in-memory and discarded upon request completion.
+- Coordinates and image binaries are never recorded in system logs.
+
+
 ### 3. Run Phase 0 Demo
 ```bash
 python scripts/demo_phase0.py

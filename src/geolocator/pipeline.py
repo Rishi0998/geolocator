@@ -29,7 +29,15 @@ from geolocator.toponym.reverse import ReverseGeocoder
 def round_coordinates_for_granularity(
     lat: float, lon: float, granularity: GranularityLevel
 ) -> Tuple[float, float]:
-    """Coarsen coordinates according to privacy and uncertainty granularity."""
+    """Coarsen coordinates according to privacy and uncertainty granularity policies.
+
+    Granularity Coarsening Rules:
+    - EXACT: No rounding applied. Retains full floating-point sensor/EXIF precision.
+    - STREET: Rounded to 4 decimal places (~11 meters precision). Enabled only when owner_confirmed=True.
+    - CITY: Rounded to 2 decimal places (~1.1 km precision). Default privacy baseline.
+    - REGION: Rounded to 1 decimal place (~11.1 km precision). Used for moderate visual uncertainty.
+    - COUNTRY: Rounded to 0 decimal places (~111 km precision / integer degree). Used for broad uncertainty.
+    """
     if granularity == GranularityLevel.EXACT:
         return lat, lon
     if granularity == GranularityLevel.STREET:
@@ -49,6 +57,10 @@ class GeolocationPipeline:
     def __init__(self, reverse_geocoder: Optional[ReverseGeocoder] = None):
         self.geocoder = reverse_geocoder or ReverseGeocoder()
         self.spatial_prior = SpatialPrior(resolution=4)
+
+    def preload_models(self) -> None:
+        """Preload heavy neural models (GeoCLIP) once at application startup."""
+        geoclip_prior.get_geoclip_model()
 
     def prepare_image_bundle(
         self, image_bytes: bytes, mime_type: str = "image/jpeg"

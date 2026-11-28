@@ -118,3 +118,43 @@ def test_spatial_priors_and_landmask():
     assert probs[0] > probs[1]
     assert probs[1] > 0.0  # Ocean probability remains strictly positive (> 0)
     assert np.isclose(np.sum(probs), 1.0)
+
+
+def test_granularity_rounding_rules_all_levels():
+    """Verify coordinate rounding rules for exact, street, city, region, and country levels."""
+    from geolocator.pipeline import round_coordinates_for_granularity
+    from geolocator.schemas import GranularityLevel
+
+    raw_lat = 48.8584321
+    raw_lon = 2.2945678
+
+    # EXACT: full precision preserved
+    lat_exact, lon_exact = round_coordinates_for_granularity(
+        raw_lat, raw_lon, GranularityLevel.EXACT
+    )
+    assert lat_exact == raw_lat
+    assert lon_exact == raw_lon
+
+    # STREET: 4 decimals (~11m)
+    lat_street, lon_street = round_coordinates_for_granularity(
+        raw_lat, raw_lon, GranularityLevel.STREET
+    )
+    assert lat_street == 48.8584
+    assert lon_street == 2.2946
+
+    # CITY: 2 decimals (~1.1km)
+    lat_city, lon_city = round_coordinates_for_granularity(raw_lat, raw_lon, GranularityLevel.CITY)
+    assert lat_city == 48.86
+    assert lon_city == 2.29
+
+    # REGION: 1 decimal (~11.1km)
+    lat_reg, lon_reg = round_coordinates_for_granularity(raw_lat, raw_lon, GranularityLevel.REGION)
+    assert lat_reg == 48.9
+    assert lon_reg == 2.3
+
+    # COUNTRY: 0 decimals (integer degree ~111km)
+    lat_country, lon_country = round_coordinates_for_granularity(
+        raw_lat, raw_lon, GranularityLevel.COUNTRY
+    )
+    assert lat_country == 49.0
+    assert lon_country == 2.0

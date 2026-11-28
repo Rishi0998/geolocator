@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from contextlib import asynccontextmanager
 from typing import Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, status
@@ -15,10 +16,23 @@ from geolocator.schemas import Context, PipelineMode, Prediction
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("geolocator.api")
 
+pipeline = GeolocationPipeline()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Lifespan context manager that preloads ML models once at API startup."""
+    logger.info("Initializing API and preloading models...")
+    pipeline.preload_models()
+    yield
+    logger.info("Shutting down API...")
+
+
 app = FastAPI(
     title="Image Geolocation System API",
     description="Multi-signal image geolocation with calibrated confidence regions and privacy policy enforcement.",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -28,8 +42,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-pipeline = GeolocationPipeline()
 
 MAX_IMAGE_SIZE_BYTES = 25 * 1024 * 1024  # 25 MB
 ALLOWED_MIME_TYPES = {

@@ -68,5 +68,10 @@ pythonpath = [".", "src"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
-    "todo_phase2_landmask: Track replacement of coarse prior with real land raster mask in Phase 2"
+    "network: tests that require live external network connectivity",
+    "todo_phase2_landmask: Track replacement of coarse prior with real land raster mask in Phase 2",
+]
+filterwarnings = [
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated:Warning",
+    "ignore:`torch.jit.script` is deprecated:FutureWarning",
 ]

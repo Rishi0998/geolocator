@@ -1,15 +1,19 @@
-"""Tests for ReverseGeocoder SQLite caching and Nominatim integration."""
+"""Tests for ReverseGeocoder SQLite caching, rate limiting, and Nominatim integration."""
 
+import logging
 import sqlite3
 import tempfile
 from pathlib import Path
+
+import pytest
 
 from geolocator.schemas import Coordinate, GranularityLevel
 from geolocator.toponym.reverse import ReverseGeocoder
 
 
-def test_reverse_geocoder_real_nominatim_and_sqlite_cache():
-    """Verify live Nominatim reverse geocode (network on), SQLite caching, and cache retrieval."""
+@pytest.mark.network
+def test_reverse_geocoder_real_nominatim_and_sqlite_cache(caplog):
+    """Verify live Nominatim reverse geocode (network on), SQLite caching, rate-limit, and path logging."""
     with tempfile.TemporaryDirectory() as tmp_dir:
         db_path = Path(tmp_dir) / "test_geolocator.db"
         geocoder = ReverseGeocoder(db_path=db_path)
@@ -17,17 +21,19 @@ def test_reverse_geocoder_real_nominatim_and_sqlite_cache():
         # Coordinate for Eiffel Tower, Paris, France
         paris_coord = Coordinate(lat=48.8584, lon=2.2945)
 
-        # 1. First call: Live network query to Nominatim
-        address_call1 = geocoder.reverse_geocode(
-            paris_coord,
-            granularity=GranularityLevel.CITY,
-            offline=False,
-        )
+        with caplog.at_level(logging.INFO):
+            # 1. First call: Live network query to Nominatim
+            address_call1 = geocoder.reverse_geocode(
+                paris_coord,
+                granularity=GranularityLevel.CITY,
+                offline=False,
+            )
 
         assert address_call1, "Address should not be empty"
         assert any(
             token in address_call1.lower() for token in ["paris", "france", "île-de-france"]
         ), f"Expected Paris/France in address, got: {address_call1}"
+        assert any("Reverse geocoding path: network" in r.message for r in caplog.records)
 
         # 2. Verify record exists in SQLite database
         lat_key = round(paris_coord.lat, 3)
@@ -46,14 +52,14 @@ def test_reverse_geocoder_real_nominatim_and_sqlite_cache():
         finally:
             conn.close()
 
-        # 3. Second call: Enforce offline=True to verify cache hit without network
-        address_call2 = geocoder.reverse_geocode(
-            paris_coord,
-            granularity=GranularityLevel.CITY,
-            offline=True,
-        )
+        # 3. Second call: Enforce offline=False, must hit cache without querying network again
+        caplog.clear()
+        with caplog.at_level(logging.INFO):
+            address_call2 = geocoder.reverse_geocode(
+                paris_coord,
+                granularity=GranularityLevel.CITY,
+                offline=False,
+            )
 
-        print(f"\n[Nominatim Live Result]: {address_call1}")
-        assert address_call2 == address_call1, (
-            f"Cached address mismatch: {address_call2} != {address_call1}"
-        )
+        assert address_call2 == address_call1
+        assert any("Reverse geocoding path: cache" in r.message for r in caplog.records)

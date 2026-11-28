@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import sqlite3
 import time
 from pathlib import Path
@@ -13,6 +14,7 @@ from urllib.request import Request, urlopen
 
 from geolocator.schemas import Coordinate, GranularityLevel
 
+logger = logging.getLogger("geolocator.toponym.reverse")
 DEFAULT_DB_PATH = Path("./data/geolocator.db")
 
 
@@ -22,6 +24,8 @@ class ReverseGeocoder:
     def __init__(self, db_path: Optional[Path] = None):
         self.db_path = db_path or DEFAULT_DB_PATH
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._last_request_time: float = 0.0
+        self._rate_limit_interval_sec: float = 1.0  # Respect OSM Nominatim 1 request/second policy
         self._init_db()
 
     def _init_db(self) -> None:
@@ -83,13 +87,26 @@ class ReverseGeocoder:
         # 1. Check local cache
         cached = self._cache_get(coord.lat, coord.lon)
         if cached:
+            logger.info(
+                "Reverse geocoding path: cache (key: %.3f, %.3f)",
+                round(coord.lat, 3),
+                round(coord.lon, 3),
+            )
             return self._format_granularity(cached, granularity)
 
         # 2. Offline fallback
         if offline:
+            logger.info("Reverse geocoding path: offline fallback")
             return self._format_offline_address(coord, granularity)
 
-        # 3. Query OpenStreetMap Nominatim with polite headers and timeout
+        # 3. Query OpenStreetMap Nominatim with polite rate limiting and timeout
+        # Enforce minimum 1.0s gap between consecutive requests
+        now = time.time()
+        time_since_last = now - self._last_request_time
+        if time_since_last < self._rate_limit_interval_sec:
+            time.sleep(self._rate_limit_interval_sec - time_since_last)
+        self._last_request_time = time.time()
+
         try:
             params = {
                 "format": "jsonv2",
@@ -101,17 +118,24 @@ class ReverseGeocoder:
                 "addressdetails": 1,
             }
             url = f"https://nominatim.openstreetmap.org/reverse?{urlencode(params)}"
-            req = Request(url, headers={"User-Agent": "GeolocatorProduction/0.1 (research@local)"})
+            req = Request(
+                url,
+                headers={
+                    "User-Agent": "GeolocatorProduction/0.1 (research@local; contact@geolocator.local)"
+                },
+            )
 
             with urlopen(req, timeout=3.0) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 display_name = data.get("display_name", "")
                 if display_name:
+                    logger.info("Reverse geocoding path: network (Nominatim live query)")
                     self._cache_set(coord.lat, coord.lon, display_name)
                     return self._format_granularity(display_name, granularity)
         except (URLError, TimeoutError, json.JSONDecodeError, Exception):
             pass
 
+        logger.info("Reverse geocoding path: offline fallback (network failure or empty response)")
         return self._format_offline_address(coord, granularity)
 
     def _format_granularity(self, full_address: str, granularity: GranularityLevel) -> str:

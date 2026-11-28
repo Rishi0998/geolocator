@@ -105,9 +105,50 @@ def main():
     print(f"    - Address:             {pred_real.address}")
     print(f"    - Warnings:            {pred_real.warnings}")
 
-    print("\n" + "=" * 70)
-    print(" ALL 6 PHASE 1 FOLLOW-UP FIXES & ACCEPTANCE CRITERIA VERIFIED!")
-    print("=" * 70)
+    # -------------------------------------------------------------------------
+    # Verification Assertions (Fail and exit non-zero if any invariant is broken)
+    # -------------------------------------------------------------------------
+    try:
+        # Check 1: EXIF short-circuit latency < 2000 ms and exact reason
+        assert exif_latency_ms < 2000.0, f"EXIF latency exceeded 2000 ms: {exif_latency_ms:.2f} ms"
+        assert pred_exif.granularity_reason.value == "exif_exact", (
+            "EXIF granularity reason mismatch"
+        )
+        assert pred_exif.confidence_radius_km == 0.035, "EXIF tag 31 error radius mismatch"
+        assert "exif" in [e.name for e in pred_exif.evidences], (
+            "EXIF evidence missing for GPS photo"
+        )
+
+        # Check 2: 'exif' not in evidences when no GPS is present
+        assert "exif" not in [e.name for e in pred_mock.evidences], (
+            "EXIF unexpectedly found in evidences"
+        )
+        assert "exif" not in [e.name for e in pred_real.evidences], (
+            "EXIF unexpectedly found in real evidences"
+        )
+
+        # Check 3: Coarse coordinates rounded to at most 2 decimals for non-owner requests
+        assert round(pred_mock.best.lat, 2) == pred_mock.best.lat, "Mock latitude was not coarsened"
+        assert round(pred_mock.best.lon, 2) == pred_mock.best.lon, (
+            "Mock longitude was not coarsened"
+        )
+        assert round(pred_real.best.lat, 2) == pred_real.best.lat, "Real latitude was not coarsened"
+        assert round(pred_real.best.lon, 2) == pred_real.best.lon, (
+            "Real longitude was not coarsened"
+        )
+
+        # Check 4: Granularity reason valid
+        assert pred_mock.granularity_reason.value in ["privacy", "low_confidence"]
+        assert pred_real.granularity_reason.value in ["privacy", "low_confidence"]
+
+        print("\n" + "=" * 70)
+        print(" ALL PHASE 1 DEMO ASSERTIONS PASSED (EXIF < 2s, evidences clean, coarsened coords)")
+        print("=" * 70)
+    except AssertionError as err:
+        print("\n" + "!" * 70)
+        print(f" DEMO VERIFICATION FAILED: {err}")
+        print("!" * 70)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
