@@ -1,0 +1,49 @@
+# Geolocator Default Configuration
+
+pipeline:
+  offline_baseline: true
+  max_image_dimension: 2048
+  min_confidence_street: 0.85
+  min_confidence_city: 0.50
+  conformal_alpha: 0.10  # 90% coverage region
+  max_agent_steps: 8
+
+grid:
+  default_res: 4
+  coarse_res: 2
+  fine_res: 7
+  cache_size: 100000
+
+fusion:
+  temperature: 1.0
+  prior_weight: 1.0
+
+signals:
+  exif:
+    enabled: true
+    weight: 1.0
+  geoclip:
+    enabled: true
+    weight: 0.8
+    top_k_candidates: 100
+    vmf_kappa: 40.0
+  ocr_text:
+    enabled: true
+    weight: 0.6
+  language:
+    enabled: true
+    weight: 0.5
+  scene_cues:
+    enabled: true
+    weight: 0.5
+  landmark:
+    enabled: true
+    weight: 0.9
+  sun_shadow:
+    enabled: false
+    weight: 0.3
+
+privacy:
+  enforce_owner_consent_for_street: true
+  persist_images: false
+  anonymize_logs: true

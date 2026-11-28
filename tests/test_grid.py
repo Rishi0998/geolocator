@@ -1,0 +1,94 @@
+"""Tests for H3 spatial utilities and distance metrics."""
+
+import numpy as np
+import pytest
+
+from geolocator.grid.cells import (
+    cell_to_point,
+    get_children,
+    get_neighbors,
+    get_parent,
+    haversine_distance,
+    point_to_cell,
+)
+from geolocator.grid.priors import SpatialPrior
+
+
+def test_haversine_distance_known_pairs():
+    # London (51.5074, -0.1278) to Paris (48.8566, 2.3522) ~ 343-344 km
+    d_london_paris = haversine_distance(51.5074, -0.1278, 48.8566, 2.3522)
+    assert 340.0 < d_london_paris < 346.0
+
+    # New York (40.7128, -74.0060) to Tokyo (35.6895, 139.6917) ~ 10,850 km
+    d_ny_tokyo = haversine_distance(40.7128, -74.0060, 35.6895, 139.6917)
+    assert 10800.0 < d_ny_tokyo < 10900.0
+
+    # Distance to self must be 0
+    assert haversine_distance(12.34, 56.78, 12.34, 56.78) == pytest.approx(0.0, abs=1e-6)
+
+
+def test_haversine_vectorized():
+    lats1 = np.array([51.5074, 40.7128])
+    lons1 = np.array([-0.1278, -74.0060])
+    lats2 = np.array([48.8566, 35.6895])
+    lons2 = np.array([2.3522, 139.6917])
+
+    dists = haversine_distance(lats1, lons1, lats2, lons2)
+    assert len(dists) == 2
+    assert 340.0 < dists[0] < 346.0
+    assert 10800.0 < dists[1] < 10900.0
+
+
+def test_point_to_cell_and_reverse():
+    lat, lon = 37.7749, -122.4194  # San Francisco
+    res = 4
+    cell = point_to_cell(lat, lon, res)
+    assert isinstance(cell, str)
+    assert len(cell) > 0
+
+    c_lat, c_lon = cell_to_point(cell)
+    # Centroid should be within cell radius (~20-25 km at res 4)
+    dist = haversine_distance(lat, lon, c_lat, c_lon)
+    assert dist < 30.0
+
+
+def test_h3_hierarchy():
+    lat, lon = 48.8584, 2.2945  # Eiffel Tower
+    c4 = point_to_cell(lat, lon, 4)
+    c2 = get_parent(c4, 2)
+    assert isinstance(c2, str)
+
+    children_res5 = get_children(c4, 5)
+    assert len(children_res5) == 7
+    # One child must contain or neighbor the point
+    found = any(point_to_cell(lat, lon, 5) == c for c in children_res5)
+    assert found
+
+
+def test_get_neighbors():
+    cell = point_to_cell(52.5200, 13.4050, 4)  # Berlin
+    neighbors = get_neighbors(cell, ring=1)
+    # At ring 1, standard hexagon has 7 cells (center + 6 neighbors)
+    assert len(neighbors) == 7
+    assert cell in neighbors
+
+
+def test_spatial_priors():
+    prior = SpatialPrior(resolution=4)
+
+    # Land coordinate (Paris)
+    paris_cell = point_to_cell(48.8566, 2.3522, 4)
+    paris_logp = prior.get_log_prior(paris_cell)
+    assert paris_logp == 0.0
+
+    # Deep Pacific Ocean (0.0, -150.0)
+    ocean_cell = point_to_cell(0.0, -150.0, 4)
+    ocean_logp = prior.get_log_prior(ocean_cell)
+    assert ocean_logp < paris_logp  # Deep ocean should be significantly penalized
+
+    # Distribution computation
+    cells = [paris_cell, ocean_cell]
+    probs = prior.compute_prior_distribution(cells)
+    assert len(probs) == 2
+    assert probs[0] > probs[1]
+    assert np.isclose(np.sum(probs), 1.0)
