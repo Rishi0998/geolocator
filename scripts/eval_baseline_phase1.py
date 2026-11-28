@@ -95,6 +95,7 @@ async def run_baseline():
                 "center_lon": target["expected_lon"],
             },
             "latency_ms": round(latency_ms, 2),
+            "timings": pred.timings,
             "granularity": pred.granularity.value,
             "granularity_reason": pred.granularity_reason.value,
             "confidence_radius_km": pred.confidence_radius_km,

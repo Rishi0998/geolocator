@@ -130,6 +130,11 @@ class GeolocationPipeline:
                 granularity_reason=GranularityReason.EXIF_EXACT,
                 evidences=evidences,
                 warnings=[],
+                timings={
+                    "model_load_ms": 0.0,
+                    "inference_ms": 0.0,
+                    "total_ms": round(latency_ms, 2),
+                },
             )
 
         # ---------------------------------------------------------
@@ -261,6 +266,11 @@ class GeolocationPipeline:
         if geoclip_result.evidence is not None:
             evidences.append(geoclip_result.evidence)
 
+        total_latency_ms = (time.perf_counter() - start_time) * 1000
+        raw_out = geoclip_result.evidence.raw_output or {} if geoclip_result.evidence else {}
+        model_load_ms = float(raw_out.get("model_load_ms", 0.0))
+        inference_ms = float(raw_out.get("inference_ms", 0.0))
+
         return Prediction(
             best=coarse_best_coord,
             address=address,
@@ -272,4 +282,9 @@ class GeolocationPipeline:
             granularity_reason=granularity_reason,
             evidences=evidences,
             warnings=warnings,
+            timings={
+                "model_load_ms": round(model_load_ms, 2),
+                "inference_ms": round(inference_ms, 2),
+                "total_ms": round(total_latency_ms, 2),
+            },
         )

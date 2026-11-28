@@ -113,6 +113,10 @@ class Prediction(BaseModel):
         default_factory=list,
         description="Honest uncertainty warnings, privacy alerts, or degraded mode notices",
     )
+    timings: Dict[str, float] = Field(
+        default_factory=dict,
+        description="Latency breakdown in milliseconds (model_load_ms, inference_ms, total_ms)",
+    )
 
 
 class ImageBundle(BaseModel):
