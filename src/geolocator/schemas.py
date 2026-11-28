@@ -16,6 +16,14 @@ class GranularityLevel(str, Enum):
     COUNTRY = "country"
 
 
+class GranularityReason(str, Enum):
+    """Justification for output granularity."""
+
+    PRIVACY = "privacy"
+    LOW_CONFIDENCE = "low_confidence"
+    EXIF_EXACT = "exif_exact"
+
+
 class PipelineMode(str, Enum):
     """Execution mode of the geolocation pipeline."""
 
@@ -94,6 +102,10 @@ class Prediction(BaseModel):
     granularity: GranularityLevel = Field(
         GranularityLevel.CITY, description="Enforced privacy and precision granularity"
     )
+    granularity_reason: GranularityReason = Field(
+        GranularityReason.PRIVACY,
+        description="Justification for output granularity (privacy | low_confidence | exif_exact)",
+    )
     evidences: List[Evidence] = Field(
         default_factory=list, description="Itemized evidence report across all evaluated signals"
     )
@@ -137,11 +149,18 @@ class SignalResult(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     name: str
-    evidence: Evidence
+    evidence: Optional[Evidence] = Field(
+        default=None,
+        description="Diagnostic evidence payload if signal produced actionable findings",
+    )
     cell_log_probs: Optional[Dict[str, float]] = Field(
         default=None, description="Log probability map for evaluated spatial cells"
     )
     exact_coordinate: Optional[Coordinate] = Field(
         default=None,
         description="Definitive GPS coordinate if signal provides deterministic ground truth",
+    )
+    positioning_error_km: Optional[float] = Field(
+        default=None,
+        description="Horizontal positioning error in kilometers (from EXIF or sensor model)",
     )

@@ -9,6 +9,7 @@ from geolocator.schemas import (
     Coordinate,
     Evidence,
     GranularityLevel,
+    GranularityReason,
     HeatmapCell,
     ImageBundle,
     PipelineMode,
@@ -62,6 +63,7 @@ def test_prediction_model():
         confidence_radius_km=15.0,
         confidence_level=0.90,
         granularity=GranularityLevel.CITY,
+        granularity_reason=GranularityReason.PRIVACY,
         evidences=[Evidence(name="geoclip", description="Prior match in Kanto region", weight=0.8)],
         warnings=["ML-only prediction: approximate location."],
     )
@@ -70,6 +72,7 @@ def test_prediction_model():
     assert len(pred.candidates) == 2
     assert pred.confidence_radius_km == 15.0
     assert pred.granularity == GranularityLevel.CITY
+    assert pred.granularity_reason == GranularityReason.PRIVACY
 
 
 def test_context_defaults():
@@ -98,7 +101,19 @@ def test_signal_result():
         evidence=ev,
         cell_log_probs={"8428309ffffffff": -1.2},
         exact_coordinate=Coordinate(lat=37.7749, lon=-122.4194),
+        positioning_error_km=0.035,
     )
     assert res.name == "test_signal"
     assert res.exact_coordinate is not None
     assert res.exact_coordinate.lat == 37.7749
+    assert res.positioning_error_km == 0.035
+
+
+def test_signal_result_evidence_optional():
+    res = SignalResult(
+        name="exif",
+        evidence=None,
+        cell_log_probs=None,
+        exact_coordinate=None,
+    )
+    assert res.evidence is None

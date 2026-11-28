@@ -8,7 +8,7 @@ if "%1"=="test" (
     .\.venv\Scripts\ruff.exe format src/ tests/ scripts/
     .\.venv\Scripts\ruff.exe check --fix src/ tests/ scripts/
 ) else if "%1"=="demo" (
-    .\.venv\Scripts\python.exe scripts/demo_phase0.py
+    .\.venv\Scripts\python.exe scripts/demo_phase1.py
 ) else (
     echo Usage: make [test^|lint^|format^|demo]
 )

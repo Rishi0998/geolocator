@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import io
 import time
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -15,13 +15,32 @@ from geolocator.schemas import (
     Candidate,
     Context,
     Coordinate,
+    Evidence,
     GranularityLevel,
+    GranularityReason,
     HeatmapCell,
     ImageBundle,
     Prediction,
 )
 from geolocator.signals import exif, geoclip_prior
 from geolocator.toponym.reverse import ReverseGeocoder
+
+
+def round_coordinates_for_granularity(
+    lat: float, lon: float, granularity: GranularityLevel
+) -> Tuple[float, float]:
+    """Coarsen coordinates according to privacy and uncertainty granularity."""
+    if granularity == GranularityLevel.EXACT:
+        return lat, lon
+    if granularity == GranularityLevel.STREET:
+        return round(lat, 4), round(lon, 4)
+    if granularity == GranularityLevel.CITY:
+        return round(lat, 2), round(lon, 2)
+    if granularity == GranularityLevel.REGION:
+        return round(lat, 1), round(lon, 1)
+    if granularity == GranularityLevel.COUNTRY:
+        return round(lat, 0), round(lon, 0)
+    return lat, lon
 
 
 class GeolocationPipeline:
@@ -69,7 +88,16 @@ class GeolocationPipeline:
             )
 
             latency_ms = (time.perf_counter() - start_time) * 1000
-            exif_result.evidence.raw_output["latency_ms"] = round(latency_ms, 2)
+            if exif_result.evidence and exif_result.evidence.raw_output is not None:
+                exif_result.evidence.raw_output["latency_ms"] = round(latency_ms, 2)
+
+            radius_km = (
+                exif_result.positioning_error_km
+                if exif_result.positioning_error_km is not None
+                else 0.05
+            )
+
+            evidences = [exif_result.evidence] if exif_result.evidence is not None else []
 
             return Prediction(
                 best=coord,
@@ -84,10 +112,11 @@ class GeolocationPipeline:
                     )
                 ],
                 heatmap=[HeatmapCell(cell_id=cell_id, prob=1.0, lat=coord.lat, lon=coord.lon)],
-                confidence_radius_km=0.05,  # 50 meter camera GPS accuracy
+                confidence_radius_km=radius_km,
                 confidence_level=1.0,
                 granularity=GranularityLevel.EXACT,
-                evidences=[exif_result.evidence],
+                granularity_reason=GranularityReason.EXIF_EXACT,
+                evidences=evidences,
                 warnings=[],
             )
 
@@ -170,37 +199,65 @@ class GeolocationPipeline:
 
         if top_prob < 0.25:
             granularity = GranularityLevel.COUNTRY
-            warnings.append("Low confidence visual match: degraded to broad country/region level.")
+            granularity_reason = GranularityReason.LOW_CONFIDENCE
+            warnings.append(
+                "Low confidence visual match: degraded to broad country level due to uncertainty."
+            )
         elif top_prob < 0.50:
             granularity = GranularityLevel.REGION
-            warnings.append("Medium confidence: degraded to regional administrative boundary.")
+            granularity_reason = GranularityReason.LOW_CONFIDENCE
+            warnings.append(
+                "Medium confidence visual match: degraded to regional administrative boundary."
+            )
         elif context.owner_confirmed and top_prob >= 0.85:
             granularity = GranularityLevel.STREET
+            granularity_reason = GranularityReason.PRIVACY
         else:
             granularity = GranularityLevel.CITY
+            granularity_reason = GranularityReason.PRIVACY
+            if not context.owner_confirmed:
+                warnings.append(
+                    "Street-level granularity withheld for privacy (ownership/permission not confirmed)."
+                )
 
-        if not context.owner_confirmed and granularity == GranularityLevel.STREET:
-            granularity = GranularityLevel.CITY
+        # Coarsen best coordinate and candidates to prevent leaking raw high precision in API JSON
+        coarse_lat, coarse_lon = round_coordinates_for_granularity(
+            best_coord.lat, best_coord.lon, granularity
+        )
+        coarse_best_coord = Coordinate(lat=coarse_lat, lon=coarse_lon)
+
+        coarse_candidates = [
+            Candidate(
+                lat=round_coordinates_for_granularity(c.lat, c.lon, granularity)[0],
+                lon=round_coordinates_for_granularity(c.lat, c.lon, granularity)[1],
+                prob=c.prob,
+                source=c.source,
+                cell_id=c.cell_id,
+            )
+            for c in candidates
+        ]
 
         address = self.geocoder.reverse_geocode(
-            best_coord,
+            coarse_best_coord,
             granularity=granularity,
             offline=context.offline_only,
         )
 
-        evidences = [
-            exif_result.evidence,
-            geoclip_result.evidence,
-        ]
+        evidences: List[Evidence] = []
+        if exif_result.evidence is not None:
+            evidences.append(exif_result.evidence)
+        if geoclip_result.evidence is not None:
+            evidences.append(geoclip_result.evidence)
 
         return Prediction(
-            best=best_coord,
+            best=coarse_best_coord,
             address=address,
-            candidates=candidates,
+            candidates=coarse_candidates,
             heatmap=heatmap,
             confidence_radius_km=calibrated_radius_km,
             confidence_level=0.90,
             granularity=granularity,
+            granularity_reason=granularity_reason,
             evidences=evidences,
             warnings=warnings,
         )

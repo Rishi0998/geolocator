@@ -59,8 +59,10 @@ def extract_exif_metadata(image_bytes: bytes) -> Dict[str, Any]:
     return metadata
 
 
-def parse_gps_coordinates(exif_dict: Dict[str, Any]) -> Optional[Tuple[Coordinate, Dict[str, Any]]]:
-    """Parse, validate, and return exact GPS Coordinate from decoded EXIF dict."""
+def parse_gps_coordinates(
+    exif_dict: Dict[str, Any],
+) -> Optional[Tuple[Coordinate, Dict[str, Any], float]]:
+    """Parse, validate, and return exact GPS Coordinate from decoded EXIF dict with error radius."""
     gps_info = exif_dict.get("GPSInfo")
     if not isinstance(gps_info, dict):
         return None
@@ -85,29 +87,42 @@ def parse_gps_coordinates(exif_dict: Dict[str, Any]) -> Optional[Tuple[Coordinat
     if abs(lat) < 1e-4 and abs(lon) < 1e-4:
         return None
 
+    # Parse horizontal positioning error if present (tag 31 / GPSHPositioningError in meters)
+    h_error = gps_info.get("GPSHPositioningError", gps_info.get(31))
+    positioning_error_km = 0.05  # Documented default: 50 meters
+    if h_error is not None:
+        try:
+            positioning_error_km = max(0.001, float(h_error) / 1000.0)
+        except (TypeError, ValueError, ZeroDivisionError):
+            positioning_error_km = 0.05
+
     raw_details: Dict[str, Any] = {
         "latitude": lat,
         "longitude": lon,
         "altitude": str(gps_info.get("GPSAltitude", "")),
+        "positioning_error_km": positioning_error_km,
         "timestamp": str(exif_dict.get("DateTimeOriginal", exif_dict.get("DateTime", ""))),
         "camera_make": str(exif_dict.get("Make", "")),
         "camera_model": str(exif_dict.get("Model", "")),
+        "focal_length": str(exif_dict.get("FocalLength", "")),
     }
 
-    return Coordinate(lat=lat, lon=lon), raw_details
+    return Coordinate(lat=lat, lon=lon), raw_details, positioning_error_km
 
 
 async def run(image: ImageBundle, ctx: Context) -> SignalResult:
     """Evaluate image EXIF headers for authentic GPS tags and camera metadata."""
     metadata = extract_exif_metadata(image.data)
+    image.exif_raw = metadata
     gps_result = parse_gps_coordinates(metadata)
 
     if gps_result:
-        coord, details = gps_result
+        coord, details, positioning_error_km = gps_result
         evidence = Evidence(
             name="exif",
             description=(
                 f"Authentic GPS coordinates extracted from camera EXIF tags. "
+                f"Accuracy radius: {positioning_error_km * 1000:.1f}m. "
                 f"Device: {details.get('camera_make', '')} {details.get('camera_model', '')}".strip()
             ),
             weight=1.0,
@@ -117,27 +132,15 @@ async def run(image: ImageBundle, ctx: Context) -> SignalResult:
             name="exif",
             evidence=evidence,
             exact_coordinate=coord,
+            positioning_error_km=positioning_error_km,
             cell_log_probs=None,
         )
 
-    # No GPS tags present
-    camera_make = metadata.get("Make", "")
-    camera_model = metadata.get("Model", "")
-    timestamp = metadata.get("DateTimeOriginal", metadata.get("DateTime", ""))
-    non_gps_details = {
-        "camera": f"{camera_make} {camera_model}".strip(),
-        "timestamp": str(timestamp),
-    }
-
-    evidence = Evidence(
-        name="exif",
-        description="No GPS tags present in image EXIF headers.",
-        weight=0.0,
-        raw_output=non_gps_details,
-    )
+    # No GPS tags present: metadata is stored on image.exif_raw, but no GPS evidence is created
     return SignalResult(
         name="exif",
-        evidence=evidence,
+        evidence=None,
         exact_coordinate=None,
+        positioning_error_km=None,
         cell_log_probs=None,
     )

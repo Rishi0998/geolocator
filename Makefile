@@ -15,7 +15,7 @@ format:
 	ruff check --fix src/ tests/
 
 demo:
-	python scripts/demo_phase0.py
+	python scripts/demo_phase1.py
 
 run-api:
 	uvicorn geolocator.api.main:app --host 0.0.0.0 --port 8000 --reload

@@ -25,23 +25,28 @@ class ReverseGeocoder:
         self._init_db()
 
     def _init_db(self) -> None:
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS geocode_cache (
-                    lat_key REAL,
-                    lon_key REAL,
-                    address TEXT,
-                    created_at REAL,
-                    PRIMARY KEY (lat_key, lon_key)
+        conn = sqlite3.connect(self.db_path)
+        try:
+            with conn:
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS geocode_cache (
+                        lat_key REAL,
+                        lon_key REAL,
+                        address TEXT,
+                        created_at REAL,
+                        PRIMARY KEY (lat_key, lon_key)
+                    )
+                    """
                 )
-                """
-            )
+        finally:
+            conn.close()
 
     def _cache_get(self, lat: float, lon: float) -> Optional[str]:
         lat_key = round(lat, 3)
         lon_key = round(lon, 3)
-        with sqlite3.connect(self.db_path) as conn:
+        conn = sqlite3.connect(self.db_path)
+        try:
             cursor = conn.cursor()
             cursor.execute(
                 "SELECT address FROM geocode_cache WHERE lat_key = ? AND lon_key = ?",
@@ -49,18 +54,24 @@ class ReverseGeocoder:
             )
             row = cursor.fetchone()
             return row[0] if row else None
+        finally:
+            conn.close()
 
     def _cache_set(self, lat: float, lon: float, address: str) -> None:
         lat_key = round(lat, 3)
         lon_key = round(lon, 3)
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO geocode_cache (lat_key, lon_key, address, created_at)
-                VALUES (?, ?, ?, ?)
-                """,
-                (lat_key, lon_key, address, time.time()),
-            )
+        conn = sqlite3.connect(self.db_path)
+        try:
+            with conn:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO geocode_cache (lat_key, lon_key, address, created_at)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (lat_key, lon_key, address, time.time()),
+                )
+        finally:
+            conn.close()
 
     def reverse_geocode(
         self,

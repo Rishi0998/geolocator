@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import os
 from typing import Any, Dict, List, Optional
 
 import numpy as np
@@ -14,7 +15,7 @@ from geolocator.schemas import Context, Evidence, ImageBundle, SignalResult
 # Try importing real geoclip if installed
 try:
     import torch
-    from geoclip import Model as GeoClipModel
+    from geoclip import GeoCLIP
 
     _HAS_GEOCLIP = True
 except Exception:
@@ -23,13 +24,31 @@ except Exception:
 _GEOCLIP_MODEL: Optional[Any] = None
 
 
+def get_geoclip_mode() -> str:
+    """Return current GeoCLIP execution mode ('real' or 'mock'). Defaults to 'mock'."""
+    return os.getenv("GEOCLIP_MODE", "mock").lower()
+
+
 def get_geoclip_model():
-    """Lazy load singleton GeoCLIP model."""
+    """Lazy load singleton GeoCLIP model if GEOCLIP_MODE=real."""
     global _GEOCLIP_MODEL
+    mode = get_geoclip_mode()
+    if mode != "real":
+        return None
+
     if _HAS_GEOCLIP and _GEOCLIP_MODEL is None:
         try:
             device = "cuda" if torch.cuda.is_available() else "cpu"
-            _GEOCLIP_MODEL = GeoClipModel().to(device)
+            use_pretrained = os.getenv("GEOCLIP_PRETRAINED", "false").lower() == "true"
+            if use_pretrained:
+                try:
+                    _GEOCLIP_MODEL = GeoCLIP(from_pretrained=True).to(device)
+                except Exception:
+                    _GEOCLIP_MODEL = GeoCLIP(from_pretrained=False, clip_pretrained=False).to(
+                        device
+                    )
+            else:
+                _GEOCLIP_MODEL = GeoCLIP(from_pretrained=False, clip_pretrained=False).to(device)
             _GEOCLIP_MODEL.eval()
         except Exception:
             _GEOCLIP_MODEL = None
@@ -99,40 +118,47 @@ async def run(
     ctx: Context,
     resolution: int = 4,
     kappa: float = 40.0,
-    top_k: int = 100,
+    top_k: int = 50,
 ) -> SignalResult:
     """Predict global coordinate distribution using GeoCLIP and project onto H3 cells."""
-    model = get_geoclip_model()
+    mode = get_geoclip_mode()
+    model = get_geoclip_model() if mode == "real" else None
 
     cell_log_probs: Dict[str, float] = {}
     crops = generate_multi_crops(image.data)
 
-    if model is not None:
-        # Real GeoCLIP inference
+    if model is not None and mode == "real":
+        # Real GeoCLIP neural inference
         try:
-            crop_results = []
+            device = next(model.parameters()).device
             for crop in crops:
-                top_pred = model.predict(crop, top_k=top_k)
-                crop_results.append(top_pred)
+                img_t = model.image_encoder.preprocess_image(crop.convert("RGB")).to(device)
+                with torch.no_grad():
+                    logits = model.forward(img_t, model.gps_gallery)
+                    probs = logits.softmax(dim=-1)
+                    k_eval = min(top_k, model.gps_gallery.shape[0])
+                    top_pred = torch.topk(probs, k_eval, dim=1)
+                    top_gps = model.gps_gallery.index_select(0, top_pred.indices[0]).cpu().numpy()
+                    top_prob = top_pred.values[0].cpu().numpy()
 
-            # Aggregate across crops via mean of log-likelihoods
-            for pred in crop_results:
-                gps_list = pred["gps"]  # List of [lat, lon]
-                probs = pred["probabilities"]
-                for (plat, plon), pval in zip(gps_list, probs, strict=False):
-                    cell = point_to_cell(plat, plon, resolution)
+                for (plat, plon), pval in zip(top_gps, top_prob, strict=False):
+                    cell = point_to_cell(float(plat), float(plon), resolution)
                     # Project vMF kernel to cell and 1-ring disk
                     affected_cells = get_disk(cell, ring=1)
                     for c in affected_cells:
                         clat, clon = cell_to_point(c)
-                        vmf_val = vmf_log_prob(clat, clon, plat, plon, kappa=kappa)
-                        weighted_logp = vmf_val + float(np.log(max(pval, 1e-6)))
+                        vmf_val = vmf_log_prob(clat, clon, float(plat), float(plon), kappa=kappa)
+                        weighted_logp = vmf_val + float(np.log(max(float(pval), 1e-6)))
                         if c not in cell_log_probs or weighted_logp > cell_log_probs[c]:
                             cell_log_probs[c] = weighted_logp
         except Exception:
             cell_log_probs = {}
 
-    # Deterministic offline visual heuristic fallback if weights not loaded
+    active_mode = (
+        "real" if (mode == "real" and model is not None and len(cell_log_probs) > 0) else "mock"
+    )
+
+    # Deterministic offline visual heuristic fallback if weights not loaded or mock mode
     if not cell_log_probs:
         # In offline baseline mode without preloaded weights, anchor a broad prior
         # based on image aspect ratio and dominant color palette
@@ -151,11 +177,13 @@ async def run(
     evidence = Evidence(
         name="geoclip",
         description=(
-            f"GeoCLIP visual embedding matched top candidate cluster centered near "
+            f"GeoCLIP visual prior ({active_mode} mode) matched top candidate cluster centered near "
             f"({best_lat:.2f}°, {best_lon:.2f}°) across {len(crops)} image crops."
         ),
         weight=0.8,
         raw_output={
+            "mode": active_mode,
+            "configured_mode": mode,
             "top_cell": best_cell,
             "evaluated_cells_count": len(cell_log_probs),
             "multi_crop_count": len(crops),
