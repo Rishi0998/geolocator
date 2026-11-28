@@ -1,5 +1,6 @@
-"""Tests for H3 spatial utilities and distance metrics."""
+"""Tests for H3 spatial utilities, distance metrics, and spatial priors."""
 
+import h3
 import numpy as np
 import pytest
 
@@ -9,6 +10,7 @@ from geolocator.grid.cells import (
     get_neighbors,
     get_parent,
     haversine_distance,
+    is_pentagon_cell,
     point_to_cell,
 )
 from geolocator.grid.priors import SpatialPrior
@@ -65,15 +67,38 @@ def test_h3_hierarchy():
     assert found
 
 
-def test_get_neighbors():
-    cell = point_to_cell(52.5200, 13.4050, 4)  # Berlin
+def test_get_neighbors_hexagon():
+    cell = point_to_cell(52.5200, 13.4050, 4)  # Berlin (standard hexagon)
+    assert is_pentagon_cell(cell) is False
+
     neighbors = get_neighbors(cell, ring=1)
-    # At ring 1, standard hexagon has 7 cells (center + 6 neighbors)
-    assert len(neighbors) == 7
-    assert cell in neighbors
+    # grid_ring(1) on standard hexagon returns exactly 6 neighbors (excluding origin)
+    assert len(neighbors) == 6
+    assert cell not in neighbors
 
 
-def test_spatial_priors():
+def test_get_neighbors_pentagon():
+    # In H3, each resolution level has exactly 12 pentagon cells
+    res0_pentagons = [c for c in h3.get_res0_cells() if h3.is_pentagon(c)]
+    assert len(res0_pentagons) == 12
+
+    pentagon_res4 = None
+    for child in h3.cell_to_children(res0_pentagons[0], 4):
+        if h3.is_pentagon(child):
+            pentagon_res4 = child
+            break
+
+    assert pentagon_res4 is not None
+    assert is_pentagon_cell(pentagon_res4) is True
+
+    # grid_ring(1) on pentagon cell must return exactly 5 neighbors (excluding origin)
+    p_neighbors = get_neighbors(pentagon_res4, ring=1)
+    assert len(p_neighbors) == 5
+    assert pentagon_res4 not in p_neighbors
+
+
+@pytest.mark.todo_phase2_landmask
+def test_spatial_priors_and_landmask():
     prior = SpatialPrior(resolution=4)
 
     # Land coordinate (Paris)
@@ -84,11 +109,12 @@ def test_spatial_priors():
     # Deep Pacific Ocean (0.0, -150.0)
     ocean_cell = point_to_cell(0.0, -150.0, 4)
     ocean_logp = prior.get_log_prior(ocean_cell)
-    assert ocean_logp < paris_logp  # Deep ocean should be significantly penalized
+    assert ocean_logp < paris_logp  # Deep ocean is down-weighted
 
-    # Distribution computation
+    # Distribution computation: ocean probability must remain strictly above zero
     cells = [paris_cell, ocean_cell]
     probs = prior.compute_prior_distribution(cells)
     assert len(probs) == 2
     assert probs[0] > probs[1]
+    assert probs[1] > 0.0  # Ocean probability remains strictly positive (> 0)
     assert np.isclose(np.sum(probs), 1.0)

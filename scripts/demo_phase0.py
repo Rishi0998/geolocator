@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Phase 0 Demonstration Script: H3 Grid, Schemas, and Configuration."""
 
+import sys
 from pathlib import Path
+
+# Ensure repo root is on python path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import yaml
 
@@ -110,7 +114,9 @@ def main():
     print("\n[5] Pydantic Domain Model Instantiation & Validation:")
     print(f"    - Best Coordinate:   {prediction.best.lat}, {prediction.best.lon}")
     print(f"    - Address:           {prediction.address}")
-    print(f"    - Uncertainty Radius:{prediction.confidence_radius_km} km (Conformal 90%)")
+    print(
+        f"    - Uncertainty Radius:{prediction.confidence_radius_km} km (Conformal 90% [PLACEHOLDER - learned in Phase 4])"
+    )
     print(f"    - Granularity Policy:{prediction.granularity.value}")
     print(f"    - Evidences Count:   {len(prediction.evidences)}")
 

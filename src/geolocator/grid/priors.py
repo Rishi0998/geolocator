@@ -12,8 +12,8 @@ from geolocator.grid.cells import cell_to_point
 def is_approximate_land(lat: float, lon: float) -> bool:
     """Fast, dependency-free heuristic check whether coordinate is likely on land.
 
-    Down-weights deep mid-ocean regions (Pacific, South Atlantic, Southern Ocean)
-    when high-resolution raster masks are not available in offline baseline mode.
+    TODO: [Phase 2] Replace this coarse bounding-box heuristic with high-resolution
+    Natural Earth / GSHHG vector or raster land mask.
     """
     # Polar ice caps / Antarctica
     if lat < -60.0:

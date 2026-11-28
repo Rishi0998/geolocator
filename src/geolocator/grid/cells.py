@@ -67,8 +67,32 @@ def get_cell_resolution(cell: str) -> int:
     return int(cell[1], 16) if len(cell) > 1 else 0
 
 
+def is_pentagon_cell(cell: str) -> bool:
+    """Check if the given H3 cell is one of the 12 pentagon cells at this resolution."""
+    if hasattr(h3, "is_pentagon"):
+        return bool(h3.is_pentagon(cell))
+    elif hasattr(h3, "h3_is_pentagon"):
+        return bool(h3.h3_is_pentagon(cell))
+    return False
+
+
 def get_neighbors(cell: str, ring: int = 1) -> Set[str]:
-    """Retrieve all neighboring H3 cells within k-rings of distance."""
+    """Retrieve neighbor H3 cells at exact distance k=ring (excludes origin).
+
+    Returns 6 neighbors for standard hexagon cells, and 5 neighbors for pentagon cells.
+    """
+    if not _HAS_H3:
+        raise RuntimeError("h3 library is required.")
+
+    if hasattr(h3, "grid_ring"):
+        return set(h3.grid_ring(cell, ring))
+    elif hasattr(h3, "hex_ring"):
+        return set(h3.hex_ring(cell, ring))
+    raise AttributeError("No recognized grid_ring method in h3 installation.")
+
+
+def get_disk(cell: str, ring: int = 1) -> Set[str]:
+    """Retrieve all cells within k-rings of distance including the origin cell."""
     if not _HAS_H3:
         raise RuntimeError("h3 library is required.")
 
@@ -76,7 +100,7 @@ def get_neighbors(cell: str, ring: int = 1) -> Set[str]:
         return set(h3.grid_disk(cell, ring))
     elif hasattr(h3, "k_ring"):
         return set(h3.k_ring(cell, ring))
-    raise AttributeError("No recognized k-ring method in h3 installation.")
+    raise AttributeError("No recognized grid_disk method in h3 installation.")
 
 
 def get_parent(cell: str, parent_res: int) -> str:

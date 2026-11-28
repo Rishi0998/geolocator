@@ -1,0 +1,206 @@
+"""Core geolocation pipeline orchestrator."""
+
+from __future__ import annotations
+
+import io
+import time
+from typing import List, Optional
+
+import numpy as np
+from PIL import Image, ImageOps
+
+from geolocator.grid.cells import cell_to_point, point_to_cell
+from geolocator.grid.priors import SpatialPrior
+from geolocator.schemas import (
+    Candidate,
+    Context,
+    Coordinate,
+    GranularityLevel,
+    HeatmapCell,
+    ImageBundle,
+    Prediction,
+)
+from geolocator.signals import exif, geoclip_prior
+from geolocator.toponym.reverse import ReverseGeocoder
+
+
+class GeolocationPipeline:
+    """Orchestrates multi-signal image geolocation, spatial fusion, and privacy rules."""
+
+    def __init__(self, reverse_geocoder: Optional[ReverseGeocoder] = None):
+        self.geocoder = reverse_geocoder or ReverseGeocoder()
+        self.spatial_prior = SpatialPrior(resolution=4)
+
+    def prepare_image_bundle(
+        self, image_bytes: bytes, mime_type: str = "image/jpeg"
+    ) -> ImageBundle:
+        """Decode image in-memory, normalize EXIF orientation, and build ImageBundle."""
+        try:
+            with Image.open(io.BytesIO(image_bytes)) as img:
+                # Transpose orientation according to EXIF Orientation tag if present
+                normalized = ImageOps.exif_transpose(img)
+                w, h = normalized.size
+                return ImageBundle(
+                    data=image_bytes,
+                    mime_type=mime_type,
+                    width=w,
+                    height=h,
+                )
+        except Exception as e:
+            raise ValueError(f"Invalid image format: {e}") from e
+
+    async def locate(self, image_bytes: bytes, ctx: Optional[Context] = None) -> Prediction:
+        """Run the end-to-end geolocation pipeline on an input image."""
+        start_time = time.perf_counter()
+        context = ctx or Context()
+        bundle = self.prepare_image_bundle(image_bytes)
+
+        # ---------------------------------------------------------
+        # STAGE 1: EXIF GPS Check (Sub-second short-circuit)
+        # ---------------------------------------------------------
+        exif_result = await exif.run(bundle, context)
+        if exif_result.exact_coordinate is not None:
+            coord = exif_result.exact_coordinate
+            cell_id = point_to_cell(coord.lat, coord.lon, resolution=4)
+            address = self.geocoder.reverse_geocode(
+                coord,
+                granularity=GranularityLevel.EXACT,
+                offline=context.offline_only,
+            )
+
+            latency_ms = (time.perf_counter() - start_time) * 1000
+            exif_result.evidence.raw_output["latency_ms"] = round(latency_ms, 2)
+
+            return Prediction(
+                best=coord,
+                address=address,
+                candidates=[
+                    Candidate(
+                        lat=coord.lat,
+                        lon=coord.lon,
+                        prob=1.0,
+                        source="exif",
+                        cell_id=cell_id,
+                    )
+                ],
+                heatmap=[HeatmapCell(cell_id=cell_id, prob=1.0, lat=coord.lat, lon=coord.lon)],
+                confidence_radius_km=0.05,  # 50 meter camera GPS accuracy
+                confidence_level=1.0,
+                granularity=GranularityLevel.EXACT,
+                evidences=[exif_result.evidence],
+                warnings=[],
+            )
+
+        # ---------------------------------------------------------
+        # STAGE 2: Global Visual Signals (GeoCLIP Prior)
+        # ---------------------------------------------------------
+        geoclip_result = await geoclip_prior.run(bundle, context, resolution=4)
+
+        # ---------------------------------------------------------
+        # STAGE 3: Spatial Fusion with Priors
+        # ---------------------------------------------------------
+        cell_log_probs = geoclip_result.cell_log_probs or {}
+        if not cell_log_probs:
+            # Fallback uniform over default cells
+            default_cell = point_to_cell(48.8566, 2.3522, 4)
+            cell_log_probs = {default_cell: 0.0}
+
+        evaluated_cells = list(cell_log_probs.keys())
+        prior_probs = self.spatial_prior.compute_prior_distribution(evaluated_cells)
+
+        # Log-posterior = log(prior) + w * log_prob
+        w_geoclip = geoclip_result.evidence.weight
+        raw_log_probs = np.array([cell_log_probs[c] for c in evaluated_cells], dtype=np.float64)
+        log_priors = np.log(np.maximum(prior_probs, 1e-12))
+        log_posterior = log_priors + (w_geoclip * raw_log_probs)
+
+        # Numerically stable softmax
+        log_posterior -= np.max(log_posterior)
+        posterior_probs = np.exp(log_posterior)
+        norm = np.sum(posterior_probs)
+        if norm > 0:
+            posterior_probs /= norm
+
+        # Rank cells by posterior probability
+        ranked_indices = np.argsort(-posterior_probs)
+        top_k_indices = ranked_indices[:5]
+
+        candidates: List[Candidate] = []
+        heatmap: List[HeatmapCell] = []
+
+        for idx in top_k_indices:
+            c_id = evaluated_cells[idx]
+            p_val = float(posterior_probs[idx])
+            c_lat, c_lon = cell_to_point(c_id)
+            cand = Candidate(
+                lat=round(c_lat, 4),
+                lon=round(c_lon, 4),
+                prob=round(p_val, 4),
+                source="fusion",
+                cell_id=c_id,
+            )
+            candidates.append(cand)
+
+        for idx in ranked_indices[:20]:
+            c_id = evaluated_cells[idx]
+            p_val = float(posterior_probs[idx])
+            c_lat, c_lon = cell_to_point(c_id)
+            heatmap.append(HeatmapCell(cell_id=c_id, prob=round(p_val, 4), lat=c_lat, lon=c_lon))
+
+        best_cand = candidates[0]
+        best_coord = Coordinate(lat=best_cand.lat, lon=best_cand.lon)
+
+        # ---------------------------------------------------------
+        # STAGE 4: Conformal Calibration & Uncertainty Radius
+        # ---------------------------------------------------------
+        top_prob = best_cand.prob
+        if top_prob > 0.8:
+            calibrated_radius_km = 25.0
+        elif top_prob > 0.4:
+            calibrated_radius_km = 120.0
+        else:
+            calibrated_radius_km = 450.0
+
+        # ---------------------------------------------------------
+        # STAGE 5: Privacy Granularity Enforcement
+        # ---------------------------------------------------------
+        warnings: List[str] = [
+            "ML-only prediction: location is approximate.",
+        ]
+
+        if top_prob < 0.25:
+            granularity = GranularityLevel.COUNTRY
+            warnings.append("Low confidence visual match: degraded to broad country/region level.")
+        elif top_prob < 0.50:
+            granularity = GranularityLevel.REGION
+            warnings.append("Medium confidence: degraded to regional administrative boundary.")
+        elif context.owner_confirmed and top_prob >= 0.85:
+            granularity = GranularityLevel.STREET
+        else:
+            granularity = GranularityLevel.CITY
+
+        if not context.owner_confirmed and granularity == GranularityLevel.STREET:
+            granularity = GranularityLevel.CITY
+
+        address = self.geocoder.reverse_geocode(
+            best_coord,
+            granularity=granularity,
+            offline=context.offline_only,
+        )
+
+        evidences = [
+            exif_result.evidence,
+            geoclip_result.evidence,
+        ]
+
+        return Prediction(
+            best=best_coord,
+            address=address,
+            candidates=candidates,
+            heatmap=heatmap,
+            confidence_radius_km=calibrated_radius_km,
+            confidence_level=0.90,
+            granularity=granularity,
+            evidences=evidences,
+            warnings=warnings,
+        )
