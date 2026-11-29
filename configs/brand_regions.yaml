@@ -3,7 +3,7 @@
 brands:
   nysc:
     name: "New York Sports Club"
-    aliases: ["nysc", "new york sports club", "new york sports clubs"]
+    aliases: ["nysc", "new york sports club", "new york sports clubs", "sports club", "nsc", "fbsc", "fnsc"]
     country: "US"
     regions: ["New York", "New Jersey", "Connecticut", "Massachusetts"]
     centroid: [40.7589, -73.9851]

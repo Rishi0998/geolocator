@@ -1,7 +1,7 @@
 {
   "phase": "phase1_baseline",
   "geoclip_mode": "real",
-  "timestamp": 1795906140.2950308,
+  "timestamp": 1795905377.4682722,
   "holdout_results": [
     {
       "filename": "tokyo_plane.jpeg",
@@ -11,76 +11,71 @@
         "center_lat": 35.6895,
         "center_lon": 139.6917
       },
-      "latency_ms": 37416.57,
-      "timings": {
-        "model_load_ms": 5496.04,
-        "inference_ms": 31886.87,
-        "total_ms": 37416.47
-      },
+      "latency_ms": 38326.81,
       "granularity": "country",
       "granularity_reason": "low_confidence",
       "confidence_radius_km": 450.0,
       "best_prediction": {
-        "lat": -16.0,
-        "lon": -49.0,
-        "address": "16.00\u00b0 S, 49.00\u00b0 W (Approximate Region)",
-        "distance_km_to_expected": 17662.05
+        "lat": -34.0,
+        "lon": 118.0,
+        "address": "34.00\u00b0 S, 118.00\u00b0 E (Approximate Region)",
+        "distance_km_to_expected": 8070.19
       },
       "top_candidates": [
         {
           "rank": 1,
-          "lat": -16.0,
-          "lon": -49.0,
-          "prob": 0.0085,
+          "lat": -34.0,
+          "lon": 118.0,
+          "prob": 0.0098,
           "source": "fusion",
-          "distance_km_to_expected": 17662.05
+          "distance_km_to_expected": 8070.19
         },
         {
           "rank": 2,
-          "lat": -16.0,
-          "lon": -49.0,
-          "prob": 0.0085,
+          "lat": -35.0,
+          "lon": 118.0,
+          "prob": 0.0098,
           "source": "fusion",
-          "distance_km_to_expected": 17662.05
+          "distance_km_to_expected": 8175.77
         },
         {
           "rank": 3,
-          "lat": -16.0,
-          "lon": -49.0,
-          "prob": 0.0085,
+          "lat": -34.0,
+          "lon": 119.0,
+          "prob": 0.0098,
           "source": "fusion",
-          "distance_km_to_expected": 17662.05
+          "distance_km_to_expected": 8041.8
         },
         {
           "rank": 4,
-          "lat": -16.0,
-          "lon": -48.0,
-          "prob": 0.0085,
+          "lat": -35.0,
+          "lon": 119.0,
+          "prob": 0.0098,
           "source": "fusion",
-          "distance_km_to_expected": 17696.56
+          "distance_km_to_expected": 8147.86
         },
         {
           "rank": 5,
-          "lat": -16.0,
-          "lon": -49.0,
-          "prob": 0.0085,
+          "lat": -34.0,
+          "lon": 118.0,
+          "prob": 0.0098,
           "source": "fusion",
-          "distance_km_to_expected": 17662.05
+          "distance_km_to_expected": 8070.19
         }
       ],
       "evidences": [
         {
           "name": "geoclip",
-          "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-16.03\u00b0, -48.93\u00b0) across 6 image crops.",
+          "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-34.30\u00b0, 118.13\u00b0) across 6 image crops.",
           "weight": 0.8,
           "raw_output": {
             "mode": "real",
             "configured_mode": "real",
-            "top_cell": "84a8c2bffffffff",
-            "evaluated_cells_count": 168,
+            "top_cell": "84c9b33ffffffff",
+            "evaluated_cells_count": 121,
             "multi_crop_count": 6,
-            "model_load_ms": 5496.04,
-            "inference_ms": 31886.87
+            "model_load_ms": 5190.75,
+            "inference_ms": 33100.25
           }
         }
       ],
@@ -97,76 +92,71 @@
         "center_lat": 40.758,
         "center_lon": -73.9855
       },
-      "latency_ms": 33450.34,
-      "timings": {
-        "model_load_ms": 0.0,
-        "inference_ms": 33432.67,
-        "total_ms": 33450.26
-      },
+      "latency_ms": 33495.82,
       "granularity": "country",
       "granularity_reason": "low_confidence",
       "confidence_radius_km": 450.0,
       "best_prediction": {
-        "lat": -16.0,
-        "lon": -49.0,
-        "address": "16.00\u00b0 S, 49.00\u00b0 W (Approximate Region)",
-        "distance_km_to_expected": 6817.63
+        "lat": 47.0,
+        "lon": -121.0,
+        "address": "47.00\u00b0 N, 121.00\u00b0 W (Approximate Region)",
+        "distance_km_to_expected": 3773.11
       },
       "top_candidates": [
         {
           "rank": 1,
-          "lat": -16.0,
-          "lon": -49.0,
-          "prob": 0.0087,
+          "lat": 47.0,
+          "lon": -121.0,
+          "prob": 0.0069,
           "source": "fusion",
-          "distance_km_to_expected": 6817.63
+          "distance_km_to_expected": 3773.11
         },
         {
           "rank": 2,
-          "lat": 52.0,
-          "lon": 0.0,
-          "prob": 0.0087,
+          "lat": 47.0,
+          "lon": -120.0,
+          "prob": 0.0069,
           "source": "fusion",
-          "distance_km_to_expected": 5556.98
+          "distance_km_to_expected": 3697.78
         },
         {
           "rank": 3,
-          "lat": -16.0,
-          "lon": -49.0,
-          "prob": 0.0087,
+          "lat": 47.0,
+          "lon": -121.0,
+          "prob": 0.0069,
           "source": "fusion",
-          "distance_km_to_expected": 6817.63
+          "distance_km_to_expected": 3773.11
         },
         {
           "rank": 4,
-          "lat": -16.0,
-          "lon": -49.0,
-          "prob": 0.0087,
+          "lat": 47.0,
+          "lon": -120.0,
+          "prob": 0.0069,
           "source": "fusion",
-          "distance_km_to_expected": 6817.63
+          "distance_km_to_expected": 3697.78
         },
         {
           "rank": 5,
-          "lat": 51.0,
-          "lon": -0.0,
-          "prob": 0.0087,
+          "lat": 47.0,
+          "lon": -121.0,
+          "prob": 0.0069,
           "source": "fusion",
-          "distance_km_to_expected": 5592.16
+          "distance_km_to_expected": 3773.11
         }
       ],
       "evidences": [
         {
           "name": "geoclip",
-          "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-19.17\u00b0, -40.07\u00b0) across 6 image crops.",
+          "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (47.27\u00b0, -120.88\u00b0) across 6 image crops.",
           "weight": 0.8,
           "raw_output": {
             "mode": "real",
             "configured_mode": "real",
-            "top_cell": "84a8917ffffffff",
-            "evaluated_cells_count": 139,
+            "top_cell": "8428d45ffffffff",
+            "evaluated_cells_count": 184,
             "multi_crop_count": 6,
             "model_load_ms": 0.0,
-            "inference_ms": 33432.67
+            "inference_ms": 33480.74
           }
         }
       ],

@@ -1,0 +1,472 @@
+{
+  "count": 24,
+  "summary": {
+    "median_error_km": 8766.81,
+    "mean_error_km": 7786.28,
+    "p25_km": 6558.22,
+    "p75_km": 9592.75,
+    "pct_within_200km": 0.0,
+    "pct_within_750km": 8.3,
+    "pct_within_2500km": 20.8
+  },
+  "results": [
+    {
+      "id": "eiffel_paris",
+      "city": "Paris",
+      "country": "France",
+      "gt_lat": 48.8584,
+      "gt_lon": 2.2945,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 724.97,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 3421.9
+    },
+    {
+      "id": "bigben_london",
+      "city": "London",
+      "country": "United Kingdom",
+      "gt_lat": 51.5007,
+      "gt_lon": -0.1246,
+      "pred_lat": 37.41,
+      "pred_lon": -96.74,
+      "error_km": 7256.69,
+      "top_prob": 0.9415,
+      "granularity": "city",
+      "granularity_reason": "privacy",
+      "top_source": "language",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 1567.0
+    },
+    {
+      "id": "colosseum_rome",
+      "city": "Rome",
+      "country": "Italy",
+      "gt_lat": 41.8902,
+      "gt_lon": 12.4922,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 400.02,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 2492.1
+    },
+    {
+      "id": "brandenburg_berlin",
+      "city": "Berlin",
+      "country": "Germany",
+      "gt_lat": 52.5163,
+      "gt_lon": 13.3777,
+      "pred_lat": 37.4,
+      "pred_lon": -96.7,
+      "error_km": 7959.14,
+      "top_prob": 0.9415,
+      "granularity": "region",
+      "granularity_reason": "low_confidence",
+      "top_source": "language",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 1667.3
+    },
+    {
+      "id": "dam_amsterdam",
+      "city": "Amsterdam",
+      "country": "Netherlands",
+      "gt_lat": 52.3731,
+      "gt_lon": 4.8926,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 900.96,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 1535.8
+    },
+    {
+      "id": "prado_madrid",
+      "city": "Madrid",
+      "country": "Spain",
+      "gt_lat": 40.4138,
+      "gt_lon": -3.6921,
+      "pred_lat": 37.4,
+      "pred_lon": -96.7,
+      "error_km": 7647.49,
+      "top_prob": 0.9415,
+      "granularity": "region",
+      "granularity_reason": "low_confidence",
+      "top_source": "language",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 12591.7
+    },
+    {
+      "id": "acropolis_athens",
+      "city": "Athens",
+      "country": "Greece",
+      "gt_lat": 37.9715,
+      "gt_lon": 23.7257,
+      "pred_lat": 37.4,
+      "pred_lon": -96.7,
+      "error_km": 9647.06,
+      "top_prob": 0.9415,
+      "granularity": "region",
+      "granularity_reason": "low_confidence",
+      "top_source": "language",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 1632.3
+    },
+    {
+      "id": "tokyotower_tokyo",
+      "city": "Tokyo",
+      "country": "Japan",
+      "gt_lat": 35.6586,
+      "gt_lon": 139.7454,
+      "pred_lat": 37.4,
+      "pred_lon": -96.7,
+      "error_km": 10024.74,
+      "top_prob": 0.9415,
+      "granularity": "region",
+      "granularity_reason": "low_confidence",
+      "top_source": "language",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 12102.3
+    },
+    {
+      "id": "kinkakuji_kyoto",
+      "city": "Kyoto",
+      "country": "Japan",
+      "gt_lat": 35.0394,
+      "gt_lon": 135.7292,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 9574.65,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 1829.2
+    },
+    {
+      "id": "seoultower_seoul",
+      "city": "Seoul",
+      "country": "South Korea",
+      "gt_lat": 37.5512,
+      "gt_lon": 126.9882,
+      "pred_lat": 44.78,
+      "pred_lon": 9.9,
+      "error_km": 8899.49,
+      "top_prob": 1.0,
+      "granularity": "city",
+      "granularity_reason": "privacy",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 1752.4
+    },
+    {
+      "id": "forbiddencity_beijing",
+      "city": "Beijing",
+      "country": "China",
+      "gt_lat": 39.9163,
+      "gt_lon": 116.3972,
+      "pred_lat": 44.8,
+      "pred_lon": 9.9,
+      "error_km": 8082.4,
+      "top_prob": 1.0,
+      "granularity": "region",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 12275.8
+    },
+    {
+      "id": "orientalpearl_shanghai",
+      "city": "Shanghai",
+      "country": "China",
+      "gt_lat": 31.2397,
+      "gt_lon": 121.4998,
+      "pred_lat": 44.78,
+      "pred_lon": 9.9,
+      "error_km": 9100.47,
+      "top_prob": 1.0,
+      "granularity": "city",
+      "granularity_reason": "privacy",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 1868.1
+    },
+    {
+      "id": "indiagate_delhi",
+      "city": "Delhi",
+      "country": "India",
+      "gt_lat": 28.6129,
+      "gt_lon": 77.2295,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 6074.37,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 4203.7
+    },
+    {
+      "id": "marinabay_singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "gt_lat": 1.2838,
+      "gt_lon": 103.8591,
+      "pred_lat": 46.59,
+      "pred_lon": 3.26,
+      "error_km": 10710.4,
+      "top_prob": 0.6285,
+      "granularity": "city",
+      "granularity_reason": "privacy",
+      "top_source": "language",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 1593.7
+    },
+    {
+      "id": "wat_bangkok",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "gt_lat": 13.7563,
+      "gt_lon": 100.5018,
+      "pred_lat": 44.78,
+      "pred_lon": 9.9,
+      "error_km": 8982.14,
+      "top_prob": 1.0,
+      "granularity": "city",
+      "granularity_reason": "privacy",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 1591.6
+    },
+    {
+      "id": "operahouse_sydney",
+      "city": "Sydney",
+      "country": "Australia",
+      "gt_lat": -33.8568,
+      "gt_lon": 151.2153,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 16500.68,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 1698.1
+    },
+    {
+      "id": "flinders_melbourne",
+      "city": "Melbourne",
+      "country": "Australia",
+      "gt_lat": -37.818,
+      "gt_lon": 144.9671,
+      "pred_lat": 46.6,
+      "pred_lon": 3.3,
+      "error_km": 16746.65,
+      "top_prob": 0.6285,
+      "granularity": "region",
+      "granularity_reason": "low_confidence",
+      "top_source": "language",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 2406.9
+    },
+    {
+      "id": "pyramids_cairo",
+      "city": "Cairo",
+      "country": "Egypt",
+      "gt_lat": 29.9792,
+      "gt_lon": 31.1342,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 2489.3,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 1673.7
+    },
+    {
+      "id": "tablemountain_capetown",
+      "city": "Cape Town",
+      "country": "South Africa",
+      "gt_lat": -33.9249,
+      "gt_lon": 18.4241,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 8817.13,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 1720.2
+    },
+    {
+      "id": "timessquare_newyork",
+      "city": "New York",
+      "country": "United States",
+      "gt_lat": 40.758,
+      "gt_lon": -73.9855,
+      "pred_lat": 37.4,
+      "pred_lon": -96.7,
+      "error_km": 1990.03,
+      "top_prob": 0.9415,
+      "granularity": "region",
+      "granularity_reason": "low_confidence",
+      "top_source": "language",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 1629.5
+    },
+    {
+      "id": "goldengate_sanfrancisco",
+      "city": "San Francisco",
+      "country": "United States",
+      "gt_lat": 37.8199,
+      "gt_lon": -122.4783,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 9648.21,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 12454.4
+    },
+    {
+      "id": "spaceneedle_seattle",
+      "city": "Seattle",
+      "country": "United States",
+      "gt_lat": 47.6205,
+      "gt_lon": -122.3493,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 8716.48,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 2059.8
+    },
+    {
+      "id": "cntower_toronto",
+      "city": "Toronto",
+      "country": "Canada",
+      "gt_lat": 43.6426,
+      "gt_lon": -79.3871,
+      "pred_lat": 45.0,
+      "pred_lon": 10.0,
+      "error_km": 6719.5,
+      "top_prob": 1.0,
+      "granularity": "country",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip"
+      ],
+      "latency_ms": 1532.2
+    },
+    {
+      "id": "corcovado_rio",
+      "city": "Rio de Janeiro",
+      "country": "Brazil",
+      "gt_lat": -22.9519,
+      "gt_lon": -43.2105,
+      "pred_lat": 44.8,
+      "pred_lon": 9.9,
+      "error_km": 9257.63,
+      "top_prob": 1.0,
+      "granularity": "region",
+      "granularity_reason": "low_confidence",
+      "top_source": "geoclip",
+      "evidences": [
+        "geoclip",
+        "ocr_text",
+        "language"
+      ],
+      "latency_ms": 1651.9
+    }
+  ]
+}

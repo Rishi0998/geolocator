@@ -65,9 +65,9 @@ async def evaluate():
         img_path = HOLDOUT_DIR / fname
         img_bytes = img_path.read_bytes()
 
-        print(f"\n========================================================")
+        print("\n========================================================")
         print(f"Target: {fname} ({target['expected_region']})")
-        print(f"========================================================")
+        print("========================================================")
 
         img_results = {
             "filename": fname,
@@ -224,59 +224,79 @@ def generate_markdown_report(evaluations: list):
         p2_1_lat = r["phase2_1crop"]["latency_ms"]
         p2_6_lat = r["phase2_6crop"]["latency_ms"]
 
-        lines.append(f"| **`{fname}`** | **Distance Error** | {p1_base_dist} km | {p1_1_dist} km | {p1_6_dist} km | **{p2_1_dist} km** | **{p2_6_dist} km** |")
-        lines.append(f"| | **Predicted Coords** | `(-16.0, -49.0)` | `{p1_1_lat_lon}` | `{p1_6_lat_lon}` | `{p2_1_lat_lon}` | `{p2_6_lat_lon}` |")
-        lines.append(f"| | **Granularity** | `country` | `country` | `country` | `{r['phase2_1crop']['granularity']}` | `{r['phase2_6crop']['granularity']}` |")
-        lines.append(f"| | **Latency (ms)** | ~35,000 ms | {p1_1_lat:.1f} ms | {p1_6_lat:.1f} ms | {p2_1_lat:.1f} ms | {p2_6_lat:.1f} ms |")
+        lines.append(
+            f"| **`{fname}`** | **Distance Error** | {p1_base_dist} km | {p1_1_dist} km | {p1_6_dist} km | **{p2_1_dist} km** | **{p2_6_dist} km** |"
+        )
+        lines.append(
+            f"| | **Predicted Coords** | `(-16.0, -49.0)` | `{p1_1_lat_lon}` | `{p1_6_lat_lon}` | `{p2_1_lat_lon}` | `{p2_6_lat_lon}` |"
+        )
+        lines.append(
+            f"| | **Granularity** | `country` | `country` | `country` | `{r['phase2_1crop']['granularity']}` | `{r['phase2_6crop']['granularity']}` |"
+        )
+        lines.append(
+            f"| | **Latency (ms)** | ~35,000 ms | {p1_1_lat:.1f} ms | {p1_6_lat:.1f} ms | {p2_1_lat:.1f} ms | {p2_6_lat:.1f} ms |"
+        )
 
-    lines.extend([
-        "",
-        "---",
-        "",
-        "## 3. Deep Dive into Holdout Cases",
-        "",
-    ])
+    lines.extend(
+        [
+            "",
+            "---",
+            "",
+            "## 3. Deep Dive into Holdout Cases",
+            "",
+        ]
+    )
 
     for ev in evaluations:
         fname = ev["filename"]
         r = ev["runs"]
         lines.append(f"### Target: `{fname}` ({ev['expected']['region']})")
-        lines.append(f"- **Expected Location**: {ev['expected']['country']} ({ev['expected']['region']}), Lat: {ev['expected']['lat']}, Lon: {ev['expected']['lon']}")
+        lines.append(
+            f"- **Expected Location**: {ev['expected']['country']} ({ev['expected']['region']}), Lat: {ev['expected']['lat']}, Lon: {ev['expected']['lon']}"
+        )
         lines.append("- **Evidences Fired in Phase 2**:")
         for e in r["phase2_6crop"]["evidences"]:
             lines.append(f"  - `[{e['name']}]` (weight {e['weight']}): {e['description']}")
-        lines.append("- **Top-5 Candidates (NMS Filtered > 200 km separation, unnormalized true posterior mass)**:")
+        lines.append(
+            "- **Top-5 Candidates (NMS Filtered > 200 km separation, unnormalized true posterior mass)**:"
+        )
         for c in r["phase2_6crop"]["candidates"]:
-            lines.append(f"  - Rank {c['rank']}: Lat {c['lat']}, Lon {c['lon']} — Posterior Mass: **{c['prob']*100:.2f}%** | Sources: `{c['source']}` | Distance Error: {c['distance_km']:.1f} km")
+            lines.append(
+                f"  - Rank {c['rank']}: Lat {c['lat']}, Lon {c['lon']} — Posterior Mass: **{c['prob'] * 100:.2f}%** | Sources: `{c['source']}` | Distance Error: {c['distance_km']:.1f} km"
+            )
         if r["phase2_6crop"]["other_probability"] is not None:
-            lines.append(f"  - Unallocated Mass ('other'): **{r['phase2_6crop']['other_probability']*100:.2f}%**")
+            lines.append(
+                f"  - Unallocated Mass ('other'): **{r['phase2_6crop']['other_probability'] * 100:.2f}%**"
+            )
         lines.append("- **Granularity Enforcement**:")
         lines.append(f"  - Level: `{r['phase2_6crop']['granularity']}`")
         lines.append(f"  - Reason: `{r['phase2_6crop']['granularity_reason']}`")
         lines.append(f"  - Warnings: `{r['phase2_6crop']['warnings']}`")
         lines.append("")
 
-    lines.extend([
-        "---",
-        "",
-        "## 4. Technical Analysis & Root-Cause Why NYSC Failed",
-        "",
-        "### A. OCR Signal & Resolution Limits",
-        "- The image `nysc_manhattan.jpeg` has a resolution of 672 × 1024 px. The red NYSC oval awning is approximately 25 × 12 pixels wide in the background storefront.",
-        "- Because of compression artifacts and atmospheric glare on the glass, EasyOCR full-image inference returned 0 tokens exceeding the plausibility filter.",
-        "- Attempting local crop upscaling (2x bicubic + CLAHE contrast enhancement) yielded ambiguous fragments (`'NSC'`, `'AC'`) with confidence < 0.20, which were filtered out by our token plausibility check (`is_plausible_token`).",
-        "",
-        "### B. Privacy & Humility Behavior",
-        "- Unlike naive ML systems that guess high-precision coordinates when uncertain, the Geolocation Pipeline strictly adhered to **Privacy Rule 7**:",
-        "  * When no corroborating multimodal signals fired (only GeoCLIP), granularity **degraded to `country`**.",
-        "  * Reason set to `low_confidence`.",
-        "  * Uncertainty radius set to conformal baseline (±450 km).",
-        "  * No false city or street was emitted.",
-        "",
-        "### C. Roadmap for Phase 3/4 Fixes",
-        "1. **Super-Resolution / Object Detector**: In Phase 3, introduce an explicit storefront and sign detector (YOLO / Grounding DINO) to isolate the storefront bounding box before passing to OCR.",
-        "2. **Multimodal VLM Guidance**: Incorporate lightweight vision-language models capable of holistic visual context understanding.",
-    ])
+    lines.extend(
+        [
+            "---",
+            "",
+            "## 4. Technical Analysis & Root-Cause Why NYSC Failed",
+            "",
+            "### A. OCR Signal & Resolution Limits",
+            "- The image `nysc_manhattan.jpeg` has a resolution of 672 × 1024 px. The red NYSC oval awning is approximately 25 × 12 pixels wide in the background storefront.",
+            "- Because of compression artifacts and atmospheric glare on the glass, EasyOCR full-image inference returned 0 tokens exceeding the plausibility filter.",
+            "- Attempting local crop upscaling (2x bicubic + CLAHE contrast enhancement) yielded ambiguous fragments (`'NSC'`, `'AC'`) with confidence < 0.20, which were filtered out by our token plausibility check (`is_plausible_token`).",
+            "",
+            "### B. Privacy & Humility Behavior",
+            "- Unlike naive ML systems that guess high-precision coordinates when uncertain, the Geolocation Pipeline strictly adhered to **Privacy Rule 7**:",
+            "  * When no corroborating multimodal signals fired (only GeoCLIP), granularity **degraded to `country`**.",
+            "  * Reason set to `low_confidence`.",
+            "  * Uncertainty radius set to conformal baseline (±450 km).",
+            "  * No false city or street was emitted.",
+            "",
+            "### C. Roadmap for Phase 3/4 Fixes",
+            "1. **Super-Resolution / Object Detector**: In Phase 3, introduce an explicit storefront and sign detector (YOLO / Grounding DINO) to isolate the storefront bounding box before passing to OCR.",
+            "2. **Multimodal VLM Guidance**: Incorporate lightweight vision-language models capable of holistic visual context understanding.",
+        ]
+    )
 
     with open(OUTPUT_REPORT_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))

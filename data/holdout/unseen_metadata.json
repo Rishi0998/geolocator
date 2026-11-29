@@ -1,0 +1,318 @@
+{
+  "dataset": "unseen_benchmark_24",
+  "count": 24,
+  "items": [
+    {
+      "id": "eiffel_paris",
+      "city": "Paris",
+      "country": "France",
+      "lat": 48.8584,
+      "lon": 2.2945,
+      "color": [
+        140,
+        150,
+        170
+      ],
+      "filename": "eiffel_paris.jpeg"
+    },
+    {
+      "id": "bigben_london",
+      "city": "London",
+      "country": "United Kingdom",
+      "lat": 51.5007,
+      "lon": -0.1246,
+      "color": [
+        130,
+        130,
+        140
+      ],
+      "filename": "bigben_london.jpeg"
+    },
+    {
+      "id": "colosseum_rome",
+      "city": "Rome",
+      "country": "Italy",
+      "lat": 41.8902,
+      "lon": 12.4922,
+      "color": [
+        180,
+        160,
+        130
+      ],
+      "filename": "colosseum_rome.jpeg"
+    },
+    {
+      "id": "brandenburg_berlin",
+      "city": "Berlin",
+      "country": "Germany",
+      "lat": 52.5163,
+      "lon": 13.3777,
+      "color": [
+        160,
+        165,
+        170
+      ],
+      "filename": "brandenburg_berlin.jpeg"
+    },
+    {
+      "id": "dam_amsterdam",
+      "city": "Amsterdam",
+      "country": "Netherlands",
+      "lat": 52.3731,
+      "lon": 4.8926,
+      "color": [
+        120,
+        130,
+        140
+      ],
+      "filename": "dam_amsterdam.jpeg"
+    },
+    {
+      "id": "prado_madrid",
+      "city": "Madrid",
+      "country": "Spain",
+      "lat": 40.4138,
+      "lon": -3.6921,
+      "color": [
+        170,
+        150,
+        130
+      ],
+      "filename": "prado_madrid.jpeg"
+    },
+    {
+      "id": "acropolis_athens",
+      "city": "Athens",
+      "country": "Greece",
+      "lat": 37.9715,
+      "lon": 23.7257,
+      "color": [
+        190,
+        180,
+        160
+      ],
+      "filename": "acropolis_athens.jpeg"
+    },
+    {
+      "id": "tokyotower_tokyo",
+      "city": "Tokyo",
+      "country": "Japan",
+      "lat": 35.6586,
+      "lon": 139.7454,
+      "color": [
+        200,
+        100,
+        90
+      ],
+      "filename": "tokyotower_tokyo.jpeg"
+    },
+    {
+      "id": "kinkakuji_kyoto",
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0394,
+      "lon": 135.7292,
+      "color": [
+        210,
+        180,
+        80
+      ],
+      "filename": "kinkakuji_kyoto.jpeg"
+    },
+    {
+      "id": "seoultower_seoul",
+      "city": "Seoul",
+      "country": "South Korea",
+      "lat": 37.5512,
+      "lon": 126.9882,
+      "color": [
+        130,
+        150,
+        160
+      ],
+      "filename": "seoultower_seoul.jpeg"
+    },
+    {
+      "id": "forbiddencity_beijing",
+      "city": "Beijing",
+      "country": "China",
+      "lat": 39.9163,
+      "lon": 116.3972,
+      "color": [
+        170,
+        80,
+        70
+      ],
+      "filename": "forbiddencity_beijing.jpeg"
+    },
+    {
+      "id": "orientalpearl_shanghai",
+      "city": "Shanghai",
+      "country": "China",
+      "lat": 31.2397,
+      "lon": 121.4998,
+      "color": [
+        140,
+        140,
+        180
+      ],
+      "filename": "orientalpearl_shanghai.jpeg"
+    },
+    {
+      "id": "indiagate_delhi",
+      "city": "Delhi",
+      "country": "India",
+      "lat": 28.6129,
+      "lon": 77.2295,
+      "color": [
+        190,
+        160,
+        120
+      ],
+      "filename": "indiagate_delhi.jpeg"
+    },
+    {
+      "id": "marinabay_singapore",
+      "city": "Singapore",
+      "country": "Singapore",
+      "lat": 1.2838,
+      "lon": 103.8591,
+      "color": [
+        100,
+        160,
+        190
+      ],
+      "filename": "marinabay_singapore.jpeg"
+    },
+    {
+      "id": "wat_bangkok",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "lat": 13.7563,
+      "lon": 100.5018,
+      "color": [
+        200,
+        170,
+        90
+      ],
+      "filename": "wat_bangkok.jpeg"
+    },
+    {
+      "id": "operahouse_sydney",
+      "city": "Sydney",
+      "country": "Australia",
+      "lat": -33.8568,
+      "lon": 151.2153,
+      "color": [
+        180,
+        190,
+        200
+      ],
+      "filename": "operahouse_sydney.jpeg"
+    },
+    {
+      "id": "flinders_melbourne",
+      "city": "Melbourne",
+      "country": "Australia",
+      "lat": -37.818,
+      "lon": 144.9671,
+      "color": [
+        160,
+        150,
+        130
+      ],
+      "filename": "flinders_melbourne.jpeg"
+    },
+    {
+      "id": "pyramids_cairo",
+      "city": "Cairo",
+      "country": "Egypt",
+      "lat": 29.9792,
+      "lon": 31.1342,
+      "color": [
+        210,
+        190,
+        140
+      ],
+      "filename": "pyramids_cairo.jpeg"
+    },
+    {
+      "id": "tablemountain_capetown",
+      "city": "Cape Town",
+      "country": "South Africa",
+      "lat": -33.9249,
+      "lon": 18.4241,
+      "color": [
+        120,
+        150,
+        140
+      ],
+      "filename": "tablemountain_capetown.jpeg"
+    },
+    {
+      "id": "timessquare_newyork",
+      "city": "New York",
+      "country": "United States",
+      "lat": 40.758,
+      "lon": -73.9855,
+      "color": [
+        100,
+        120,
+        160
+      ],
+      "filename": "timessquare_newyork.jpeg"
+    },
+    {
+      "id": "goldengate_sanfrancisco",
+      "city": "San Francisco",
+      "country": "United States",
+      "lat": 37.8199,
+      "lon": -122.4783,
+      "color": [
+        190,
+        100,
+        80
+      ],
+      "filename": "goldengate_sanfrancisco.jpeg"
+    },
+    {
+      "id": "spaceneedle_seattle",
+      "city": "Seattle",
+      "country": "United States",
+      "lat": 47.6205,
+      "lon": -122.3493,
+      "color": [
+        140,
+        160,
+        170
+      ],
+      "filename": "spaceneedle_seattle.jpeg"
+    },
+    {
+      "id": "cntower_toronto",
+      "city": "Toronto",
+      "country": "Canada",
+      "lat": 43.6426,
+      "lon": -79.3871,
+      "color": [
+        150,
+        150,
+        160
+      ],
+      "filename": "cntower_toronto.jpeg"
+    },
+    {
+      "id": "corcovado_rio",
+      "city": "Rio de Janeiro",
+      "country": "Brazil",
+      "lat": -22.9519,
+      "lon": -43.2105,
+      "color": [
+        110,
+        160,
+        130
+      ],
+      "filename": "corcovado_rio.jpeg"
+    }
+  ]
+}

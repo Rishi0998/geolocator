@@ -208,3 +208,44 @@ async def test_holdout_images_determinism():
         d1 = strip_timings(pred1.model_dump())
         d2 = strip_timings(pred2.model_dump())
         assert d1 == d2, f"Holdout image {img_name} produced non-deterministic output across runs"
+
+
+@pytest.mark.asyncio
+async def test_low_confidence_tokens_cap_granularity_below_city(monkeypatch):
+    """Verify that when OCR tokens are low-confidence (< 0.60), granularity is capped below city."""
+    pipeline = GeolocationPipeline()
+    img = Image.new("RGB", (128, 128), color="yellow")
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    jpeg_bytes = buf.getvalue()
+
+    from geolocator.schemas import Evidence, SignalResult
+    from geolocator.signals import ocr_text
+
+    # Mock OCR returning low-confidence token (0.35 < 0.60)
+    low_conf_token = {"text": "weaktoken", "confidence": 0.35, "bbox": [[0, 0], [10, 10]]}
+
+    async def mock_ocr_run(bundle, ctx):
+        return SignalResult(
+            name="ocr_text",
+            evidence=Evidence(
+                name="ocr_text",
+                description="Weak OCR",
+                weight=0.6,
+                raw_output={"tokens": [low_conf_token]},
+            ),
+            cell_log_probs=None,
+        )
+
+    monkeypatch.setattr(ocr_text, "run", mock_ocr_run)
+
+    # Even if owner_confirmed=True and min_posterior_threshold is met
+    ctx = Context(owner_confirmed=True, min_posterior_threshold=0.01)
+    pred = await pipeline.locate(jpeg_bytes, ctx)
+
+    # Granularity must be capped below CITY (i.e. REGION or COUNTRY), never CITY or STREET
+    assert pred.granularity in [GranularityLevel.REGION, GranularityLevel.COUNTRY], (
+        f"Granularity should be capped below city, got {pred.granularity}"
+    )
+    assert pred.granularity_reason == GranularityReason.LOW_CONFIDENCE
+    assert any("Low confidence text tokens" in w for w in pred.warnings)

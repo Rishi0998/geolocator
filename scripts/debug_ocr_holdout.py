@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Tuple
 
 import easyocr
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance
 
 # Add repo root to python path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -27,7 +27,12 @@ def is_plausible_token(text: str, conf: float, min_conf: float = 0.35) -> bool:
         return False
 
     # Keep all tokens with CJK / non-Latin characters (Kanji, Kana, Cyrillic, etc.)
-    has_cjk = bool(re.search(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u0400-\u04ff\u0900-\u097f]", clean))
+    has_cjk = bool(
+        re.search(
+            r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u0400-\u04ff\u0900-\u097f]",
+            clean,
+        )
+    )
     if has_cjk:
         return True
 
@@ -59,12 +64,14 @@ def run_ocr_on_image(
     # Pass 1: Full image
     results = reader.readtext(np.array(base_img), detail=1)
     for bbox, text, conf in results:
-        raw_detections.append({
-            "bbox": [[int(pt[0]), int(pt[1])] for pt in bbox],
-            "text": text.strip(),
-            "conf": float(conf),
-            "source_pass": "full",
-        })
+        raw_detections.append(
+            {
+                "bbox": [[int(pt[0]), int(pt[1])] for pt in bbox],
+                "text": text.strip(),
+                "conf": float(conf),
+                "source_pass": "full",
+            }
+        )
 
     # Pass 2: Enhanced storefront / lower crop (if try_enhancement is True)
     if try_enhancement:
@@ -77,15 +84,16 @@ def run_ocr_on_image(
         for bbox, text, conf in crop_results:
             # Map coordinates back to full image scale
             orig_bbox = [
-                [int(pt[0] / 2.0) + crop_box[0], int(pt[1] / 2.0) + crop_box[1]]
-                for pt in bbox
+                [int(pt[0] / 2.0) + crop_box[0], int(pt[1] / 2.0) + crop_box[1]] for pt in bbox
             ]
-            raw_detections.append({
-                "bbox": orig_bbox,
-                "text": text.strip(),
-                "conf": float(conf),
-                "source_pass": "storefront_enhanced",
-            })
+            raw_detections.append(
+                {
+                    "bbox": orig_bbox,
+                    "text": text.strip(),
+                    "conf": float(conf),
+                    "source_pass": "storefront_enhanced",
+                }
+            )
 
     # Plausibility filtering
     filtered = []
@@ -96,9 +104,7 @@ def run_ocr_on_image(
     return base_img, raw_detections, filtered
 
 
-def annotate_image(
-    img: Image.Image, detections: List[Dict[str, Any]], output_path: Path
-):
+def annotate_image(img: Image.Image, detections: List[Dict[str, Any]], output_path: Path):
     """Draw bounding boxes and confidence annotations on image."""
     annotated = img.copy()
     draw = ImageDraw.Draw(annotated)
@@ -113,7 +119,9 @@ def annotate_image(
         text_label = f"{d['text']} ({d['conf']:.2f})"
         x_min = min(pt[0] for pt in pts)
         y_min = min(pt[1] for pt in pts)
-        draw.rectangle([x_min, max(0, y_min - 18), x_min + len(text_label) * 8, y_min], fill=(0, 0, 0))
+        draw.rectangle(
+            [x_min, max(0, y_min - 18), x_min + len(text_label) * 8, y_min], fill=(0, 0, 0)
+        )
         draw.text((x_min + 2, max(0, y_min - 16)), text_label, fill=(255, 255, 255))
 
     annotated.save(output_path, quality=95)
@@ -137,7 +145,9 @@ def main():
         print(f"  Total raw detections: {len(raw)}")
         for r in raw:
             status = "ACCEPTED" if is_plausible_token(r["text"], r["conf"]) else "FILTERED_OUT"
-            print(f"    - [{status}] Text: '{r['text']}' | Conf: {r['conf']:.3f} | Box: {r['bbox']} | Pass: {r['source_pass']}")
+            print(
+                f"    - [{status}] Text: '{r['text']}' | Conf: {r['conf']:.3f} | Box: {r['bbox']} | Pass: {r['source_pass']}"
+            )
 
         print(f"  Plausible filtered tokens: {[f['text'] for f in filtered]}")
         annotate_image(img, raw, out_path)

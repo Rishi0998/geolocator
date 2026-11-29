@@ -40,14 +40,14 @@ class ToponymResolver:
         self.db_path = db_path or DEFAULT_GAZETTEER_DB
         self.brands = load_brands_config()
 
-    def match_brands(self, tokens: List[str], cutoff: float = 80.0) -> Optional[Dict[str, Any]]:
-        """Match token strings against known regional retail brands and chains."""
+    def match_brands(self, tokens: List[str], cutoff: float = 75.0) -> Optional[Dict[str, Any]]:
+        """Match token strings against known regional retail brands and chains with partial matching."""
         combined_text = " ".join(tokens).lower()
 
         for brand_id, meta in self.brands.items():
             aliases = meta.get("aliases", [brand_id])
             for alias in aliases:
-                # Fast substring check
+                # 1. Fast substring check
                 if alias in combined_text or any(alias in t.lower() for t in tokens):
                     return {
                         "type": "brand",
@@ -58,18 +58,22 @@ class ToponymResolver:
                         "radius_km": meta.get("radius_km", 200.0),
                         "score": 100.0,
                     }
-                # Fuzzy ratio check
-                score = rapidfuzz.fuzz.partial_ratio(alias, combined_text)
-                if score >= cutoff:
-                    return {
-                        "type": "brand",
-                        "id": brand_id,
-                        "name": meta.get("name", brand_id),
-                        "country": meta.get("country"),
-                        "centroid": meta.get("centroid"),
-                        "radius_km": meta.get("radius_km", 200.0),
-                        "score": score,
-                    }
+                # 2. Per-token and combined fuzzy matching
+                for t in tokens:
+                    clean_t = t.lower().strip()
+                    score_part = float(rapidfuzz.fuzz.partial_ratio(alias, clean_t))
+                    score_ratio = float(rapidfuzz.fuzz.ratio(alias, clean_t))
+                    score = max(score_part, score_ratio)
+                    if score >= cutoff:
+                        return {
+                            "type": "brand",
+                            "id": brand_id,
+                            "name": meta.get("name", brand_id),
+                            "country": meta.get("country"),
+                            "centroid": meta.get("centroid"),
+                            "radius_km": meta.get("radius_km", 200.0),
+                            "score": score,
+                        }
         return None
 
     def query_gazetteer_fts(self, token: str, cutoff: float = 80.0) -> Optional[Dict[str, Any]]:

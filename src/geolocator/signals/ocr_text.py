@@ -22,7 +22,7 @@ def is_plausible_token(text: str, conf: float, min_conf: float = 0.35) -> bool:
     if len(clean) < 2 or conf < min_conf:
         return False
 
-    # Keep all tokens with CJK / non-Latin characters (Kanji, Kana, Cyrillic, etc.)
+    # Check for CJK / non-Latin characters (Kanji, Kana, Cyrillic, etc.)
     has_non_latin = bool(
         re.search(
             r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u0400-\u04ff\u0900-\u097f]",
@@ -30,21 +30,27 @@ def is_plausible_token(text: str, conf: float, min_conf: float = 0.35) -> bool:
         )
     )
     if has_non_latin:
-        return True
+        # Require higher confidence for CJK to prevent textured noise hallucinations
+        return conf >= 0.80
 
-    # Check for mixed alphanumeric junk like '84V', '1A', 'N86B4V'
-    digits = sum(c.isdigit() for c in clean)
-    alphas = sum(c.isalpha() for c in clean)
+    # Clean punctuation from edges
+    clean_alpha = re.sub(r"^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$", "", clean)
+    if len(clean_alpha) < 2:
+        return False
+
+    # Check for mixed alphanumeric junk like '84V', '1A'
+    digits = sum(c.isdigit() for c in clean_alpha)
+    alphas = sum(c.isalpha() for c in clean_alpha)
 
     # Reject short mixed tokens like '84V' with <= 4 chars and both digits and letters
-    if len(clean) <= 4 and digits > 0 and alphas > 0:
+    if len(clean_alpha) <= 4 and digits > 0 and alphas > 0:
         return False
 
     # Reject predominantly digits with random 1 letter (e.g. '982B')
-    if digits >= 2 and alphas == 1 and len(clean) <= 5:
+    if digits >= 2 and alphas == 1 and len(clean_alpha) <= 5:
         return False
 
-    # Accept pure alphabetic words or recognizable patterns
+    # Accept pure alphabetic words or recognizable brand acronyms (e.g. 'NYSC', 'FNSC', 'TRAIN')
     return alphas >= 2
 
 
@@ -92,6 +98,81 @@ def preprocess_image_for_ocr(
         return np.array(rgb)
 
 
+def verify_cjk_across_scales(
+    img_arr: np.ndarray, bbox: List[List[int]], text: str, reader: Any
+) -> bool:
+    """Verify that a CJK token is stably recognized at a second scale/crop to reject textured noise hallucinations."""
+    try:
+        import cv2
+
+        h, w = img_arr.shape[:2]
+        pts = np.array(bbox)
+        x1, y1 = max(0, int(np.min(pts[:, 0])) - 10), max(0, int(np.min(pts[:, 1])) - 10)
+        x2, y2 = min(w, int(np.max(pts[:, 0])) + 10), min(h, int(np.max(pts[:, 1])) + 10)
+        if x2 - x1 < 10 or y2 - y1 < 10:
+            return False
+
+        crop = img_arr[y1:y2, x1:x2]
+        crop_2x = cv2.resize(
+            crop, (crop.shape[1] * 2, crop.shape[0] * 2), interpolation=cv2.INTER_CUBIC
+        )
+        sub_results = reader.readtext(crop_2x, text_threshold=0.20)
+        for _, sub_text, sub_conf in sub_results:
+            sub_clean = str(sub_text).strip()
+            if sub_conf >= 0.70 and (text in sub_clean or sub_clean in text):
+                return True
+        return False
+    except Exception as e:
+        logger.debug("CJK scale verification error: %s", e)
+        return False
+
+
+def extract_red_channel_tokens(img_arr: np.ndarray, reader: Any) -> List[Dict[str, Any]]:
+    """Extract small storefront sign tokens via HSV red-channel color masking and CLAHE contrast enhancement."""
+    tokens: List[Dict[str, Any]] = []
+    try:
+        import cv2
+
+        hsv = cv2.cvtColor(img_arr, cv2.COLOR_RGB2HSV)
+        mask1 = cv2.inRange(hsv, np.array([0, 50, 50]), np.array([15, 255, 255]))
+        mask2 = cv2.inRange(hsv, np.array([165, 50, 50]), np.array([180, 255, 255]))
+        red_mask = mask1 | mask2
+
+        contours, _ = cv2.findContours(red_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        h, w = img_arr.shape[:2]
+
+        for cnt in contours:
+            x, y, cw, ch = cv2.boundingRect(cnt)
+            if cw * ch >= 800:
+                pad = 10
+                crop = img_arr[
+                    max(0, y - pad) : min(h, y + ch + pad), max(0, x - pad) : min(w, x + cw + pad)
+                ]
+                crop_3x = cv2.resize(
+                    crop, (crop.shape[1] * 3, crop.shape[0] * 3), interpolation=cv2.INTER_CUBIC
+                )
+                gray = cv2.cvtColor(crop_3x, cv2.COLOR_RGB2GRAY)
+                clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8, 8))
+                enhanced = clahe.apply(gray)
+                res = reader.readtext(enhanced, text_threshold=0.05, low_text=0.05)
+                for item in res:
+                    clean = str(item[1]).strip()
+                    conf = float(item[2])
+                    if is_plausible_token(clean, conf, min_conf=0.20):
+                        bbox_box = [
+                            [x, y],
+                            [x + cw, y],
+                            [x + cw, y + ch],
+                            [x, y + ch],
+                        ]
+                        tokens.append(
+                            {"text": clean, "confidence": round(conf, 3), "bbox": bbox_box}
+                        )
+    except Exception as e:
+        logger.debug("Red channel token extraction error: %s", e)
+    return tokens
+
+
 async def run(
     image: ImageBundle,
     ctx: Context,
@@ -111,21 +192,38 @@ async def run(
 
     try:
         img_arr = preprocess_image_for_ocr(image.data)
-        # EasyOCR readtext returns [(bbox, text, prob), ...]
         raw_results = reader.readtext(img_arr, detail=1, paragraph=False)
 
         for bbox, text, prob in raw_results:
             clean_text = str(text).strip()
-            if is_plausible_token(clean_text, float(prob), min_conf=min_confidence):
-                # Convert bbox points to serializable format
+            conf_val = float(prob)
+            if is_plausible_token(clean_text, conf_val, min_conf=min_confidence):
+                is_cjk = bool(
+                    re.search(
+                        r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]",
+                        clean_text,
+                    )
+                )
+                # For CJK characters: require 2-scale verification or high confidence (>= 0.85)
+                if is_cjk and conf_val < 0.85:
+                    if not verify_cjk_across_scales(img_arr, bbox, clean_text, reader):
+                        continue  # Drop hallucinated texture noise
+
                 bbox_serializable = [[int(pt[0]), int(pt[1])] for pt in bbox]
                 extracted_tokens.append(
                     {
                         "text": clean_text,
-                        "confidence": round(float(prob), 3),
+                        "confidence": round(conf_val, 3),
                         "bbox": bbox_serializable,
                     }
                 )
+
+        # Red-channel storefront sign scan for partial brand text
+        red_tokens = extract_red_channel_tokens(img_arr, reader)
+        for rt in red_tokens:
+            if not any(et["text"].lower() == rt["text"].lower() for et in extracted_tokens):
+                extracted_tokens.append(rt)
+
     except Exception as e:
         logger.warning("OCR inference encountered an error: %s", e)
         extracted_tokens = []

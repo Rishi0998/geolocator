@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import yaml
 
-from geolocator.grid.cells import cell_to_point, spatial_nms
+from geolocator.grid.cells import cell_to_point, deduplicate_source_label, spatial_nms
 from geolocator.schemas import Candidate, Evidence, HeatmapCell, SignalResult
 
 logger = logging.getLogger("geolocator.fusion.engine")
@@ -81,6 +81,8 @@ class FusionEngine:
 
         active_evidences: List[Evidence] = []
         signal_contributions: Dict[str, np.ndarray] = {}
+        TEXT_DERIVED_SIGNALS = {"ocr_text", "language", "toponym"}
+        text_scaled_contributions: List[np.ndarray] = []
 
         for sig in signals:
             # Rule: Only include signals that actually fired
@@ -101,8 +103,19 @@ class FusionEngine:
                         sig_log_arr[idx] = float(lprob)
 
                 scaled = (w / temp) * sig_log_arr
-                combined_log_prob += scaled
                 signal_contributions[sig_name] = scaled
+
+                # Signals sharing the same input (OCR tokens) are max-pooled rather than multiplied
+                if sig_name in TEXT_DERIVED_SIGNALS:
+                    text_scaled_contributions.append(scaled)
+                else:
+                    combined_log_prob += scaled
+
+        # Apply correlation discount / max-pooling across text-derived signals
+        if text_scaled_contributions:
+            text_matrix = np.stack(text_scaled_contributions, axis=0)
+            max_text_scaled = np.max(text_matrix, axis=0)
+            combined_log_prob += max_text_scaled
 
         # Numerically stable softmax
         max_logp = np.max(combined_log_prob)
@@ -128,8 +141,9 @@ class FusionEngine:
             cell_sources = []
             for sig in signals:
                 if sig.evidence is not None and sig.cell_log_probs and c_id in sig.cell_log_probs:
-                    cell_sources.append(sig.name)
-            src_str = "+".join(cell_sources) if cell_sources else "fusion"
+                    if sig.name not in cell_sources:
+                        cell_sources.append(sig.name)
+            src_str = deduplicate_source_label("+".join(cell_sources)) if cell_sources else "fusion"
 
             raw_candidates.append(
                 Candidate(

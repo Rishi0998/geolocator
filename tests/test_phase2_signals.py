@@ -289,4 +289,64 @@ async def test_chinese_only_shifts_mass_to_china_taiwan_not_japan():
     combined_cn_tw = mass_china + mass_taiwan
     assert combined_cn_tw > 0.80, f"Mass in China/Taiwan was only {combined_cn_tw:.2f}"
     assert mass_japan < 0.10, f"Mass in Japan should be depleted, got: {mass_japan:.2f}"
-    assert combined_cn_tw > mass_japan * 8, "Mass did not shift decisively to China/Taiwan over Japan"
+    assert combined_cn_tw > mass_japan * 8, (
+        "Mass did not shift decisively to China/Taiwan over Japan"
+    )
+
+
+def test_fusion_correlation_discount_and_deduplication():
+    """Verify correlation discount (max-pooling across text-derived signals) and source deduplication."""
+    import numpy as np
+
+    from geolocator.fusion.engine import FusionEngine
+    from geolocator.grid.cells import deduplicate_source_label
+    from geolocator.schemas import Evidence, SignalResult
+
+    # 1. Deduplication helper check
+    label = "geoclip+language+geoclip+toponym+language"
+    deduped = deduplicate_source_label(label)
+    assert deduped == "geoclip+language+toponym", f"Deduplication failed: {deduped}"
+
+    # 2. Max-pooling across text-derived signals (ocr_text, language, toponym)
+    engine = FusionEngine()
+    cells = ["8428d45ffffffff", "8428d41ffffffff"]
+    prior = np.array([0.5, 0.5], dtype=np.float64)
+
+    # Signal A: ocr_text gives log_prob 2.0 to cell 0
+    sig_ocr = SignalResult(
+        name="ocr_text",
+        evidence=Evidence(name="ocr_text", description="OCR", weight=1.0),
+        cell_log_probs={"8428d45ffffffff": 2.0, "8428d41ffffffff": 0.0},
+    )
+    # Signal B: language gives log_prob 1.5 to cell 0
+    sig_lang = SignalResult(
+        name="language",
+        evidence=Evidence(name="language", description="Lang", weight=1.0),
+        cell_log_probs={"8428d45ffffffff": 1.5, "8428d41ffffffff": 0.0},
+    )
+    # Signal C: toponym gives log_prob 2.5 to cell 0
+    sig_topo = SignalResult(
+        name="toponym",
+        evidence=Evidence(name="toponym", description="Toponym", weight=1.0),
+        cell_log_probs={"8428d45ffffffff": 2.5, "8428d41ffffffff": 0.0},
+    )
+
+    # Fusion with all three text signals sharing OCR input
+    res_shared = engine.fuse(cells, prior, [sig_ocr, sig_lang, sig_topo])
+
+    # Fusion with ONLY the maximum text signal (toponym with log_prob 2.5)
+    res_only_max = engine.fuse(cells, prior, [sig_topo])
+
+    # Under max-pooling, combining multiple text signals sharing identical input
+    # yields the same top log boost as the maximum individual signal (2.5),
+    # preventing multiplying / adding 2.0 + 1.5 + 2.5 = 6.0
+    cand_shared = res_shared["candidates"][0]
+    cand_max = res_only_max["candidates"][0]
+    assert np.isclose(cand_shared.prob, cand_max.prob, atol=1e-3), (
+        f"Shared signals probability ({cand_shared.prob}) differs from max-pooled ({cand_max.prob})"
+    )
+
+    # Verify that source string on the candidate is properly deduplicated
+    for c in res_shared["candidates"]:
+        parts = c.source.split("+")
+        assert len(parts) == len(set(parts)), f"Duplicate source tokens in {c.source}"

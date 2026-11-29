@@ -1,0 +1,102 @@
+{
+  "tokyo_plane": {
+    "best": {
+      "lat": 49.0,
+      "lon": 9.0
+    },
+    "granularity": "country",
+    "granularity_reason": "low_confidence",
+    "candidates": [
+      {
+        "lat": 49.0,
+        "lon": 9.0,
+        "prob": 0.0944,
+        "source": "geoclip",
+        "cell_id": "841faa5ffffffff"
+      },
+      {
+        "lat": 37.0,
+        "lon": 22.0,
+        "prob": 0.0853,
+        "source": "geoclip",
+        "cell_id": "843f295ffffffff"
+      },
+      {
+        "lat": 49.0,
+        "lon": -123.0,
+        "prob": 0.073,
+        "source": "geoclip",
+        "cell_id": "8428de1ffffffff"
+      },
+      {
+        "lat": -35.0,
+        "lon": 143.0,
+        "prob": 0.0594,
+        "source": "geoclip",
+        "cell_id": "84be433ffffffff"
+      },
+      {
+        "lat": 44.0,
+        "lon": 12.0,
+        "prob": 0.052,
+        "source": "geoclip",
+        "cell_id": "841ea07ffffffff"
+      }
+    ],
+    "evidences": [
+      "geoclip",
+      "ocr_text",
+      "language"
+    ],
+    "identical_across_runs": true
+  },
+  "nysc_manhattan": {
+    "best": {
+      "lat": 45.0,
+      "lon": 7.0
+    },
+    "granularity": "country",
+    "granularity_reason": "low_confidence",
+    "candidates": [
+      {
+        "lat": 45.0,
+        "lon": 7.0,
+        "prob": 0.1012,
+        "source": "geoclip",
+        "cell_id": "841f9e7ffffffff"
+      },
+      {
+        "lat": 50.0,
+        "lon": 9.0,
+        "prob": 0.099,
+        "source": "geoclip",
+        "cell_id": "841fae3ffffffff"
+      },
+      {
+        "lat": -24.0,
+        "lon": -52.0,
+        "prob": 0.0862,
+        "source": "geoclip",
+        "cell_id": "84a82abffffffff"
+      },
+      {
+        "lat": -30.0,
+        "lon": -52.0,
+        "prob": 0.0751,
+        "source": "geoclip",
+        "cell_id": "84a90c9ffffffff"
+      },
+      {
+        "lat": -35.0,
+        "lon": 143.0,
+        "prob": 0.0715,
+        "source": "geoclip",
+        "cell_id": "84be433ffffffff"
+      }
+    ],
+    "evidences": [
+      "geoclip"
+    ],
+    "identical_across_runs": true
+  }
+}

@@ -108,6 +108,7 @@ class GeolocationPipeline:
     async def locate(self, image_bytes: bytes, ctx: Optional[Context] = None) -> Prediction:
         """Run the end-to-end geolocation pipeline on an input image."""
         set_determinism_seed(42)
+        print(f"[geoclip_mode: {geoclip_prior.get_geoclip_mode()}]", flush=True)
         start_time = time.perf_counter()
         context = ctx or Context()
         bundle = self.prepare_image_bundle(image_bytes)
@@ -287,6 +288,22 @@ class GeolocationPipeline:
             if not context.owner_confirmed:
                 warnings.append(
                     "Street-level granularity withheld for privacy (ownership/permission not confirmed)."
+                )
+
+        # Check low-confidence tokens rule: if text signals fired but max token confidence is low (< 0.60),
+        # cap granularity below city (to REGION or COUNTRY).
+        has_text_signals = any(e.name in ["ocr_text", "language", "toponym"] for e in evidences)
+        max_token_conf = max((float(t.get("confidence", 0.0)) for t in ocr_tokens), default=0.0)
+        if has_text_signals and max_token_conf < 0.60:
+            if granularity in (
+                GranularityLevel.CITY,
+                GranularityLevel.STREET,
+                GranularityLevel.EXACT,
+            ):
+                granularity = GranularityLevel.REGION
+                granularity_reason = GranularityReason.LOW_CONFIDENCE
+                warnings.append(
+                    f"Low confidence text tokens (max token confidence {max_token_conf:.2f} < 0.60): granularity capped below city level."
                 )
 
         # Coarsen best coordinate and candidates to prevent leaking raw high precision in API JSON

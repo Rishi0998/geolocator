@@ -162,6 +162,21 @@ def get_base_cells(resolution: int = 2) -> List[str]:
     return list(cells)
 
 
+def deduplicate_source_label(source_str: str) -> str:
+    """Deduplicate source signal tags combined by '+' preserving order."""
+    if not source_str:
+        return ""
+    parts = source_str.split("+")
+    seen = set()
+    deduped = []
+    for p in parts:
+        p_clean = p.strip()
+        if p_clean and p_clean not in seen:
+            seen.add(p_clean)
+            deduped.append(p_clean)
+    return "+".join(deduped)
+
+
 def spatial_nms(
     candidates: List[Candidate],
     min_distance_km: float = 200.0,
@@ -172,7 +187,7 @@ def spatial_nms(
     - Ensures no duplicate coordinates.
     - Suppressed candidates within min_distance_km have their probabilities summed into the cluster leader.
     - All returned candidates are at least min_distance_km apart.
-    - Labels each candidate's source by the contributing signals.
+    - Labels each candidate's source by the contributing signals without duplicate tags.
     """
     if not candidates:
         return []
@@ -211,7 +226,8 @@ def spatial_nms(
 
     for cluster in clusters[:top_k]:
         lead = cluster["leader"]
-        combined_source = "+".join(cluster["sources"]) if cluster["sources"] else lead.source
+        raw_source = "+".join(cluster["sources"]) if cluster["sources"] else (lead.source or "")
+        combined_source = deduplicate_source_label(raw_source)
         output.append(
             CandClass(
                 lat=lead.lat,
