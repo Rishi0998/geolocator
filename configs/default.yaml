@@ -7,11 +7,12 @@ pipeline:
   min_confidence_city: 0.50
   conformal_alpha: 0.10  # 90% coverage region
   max_agent_steps: 8
+  nms_radius_km: 200.0
 
 grid:
   default_res: 4
   coarse_res: 2
-  fine_res: 7
+  fine_res: 6
   cache_size: 100000
 
 fusion:
@@ -30,12 +31,20 @@ signals:
   ocr_text:
     enabled: true
     weight: 0.6
+    min_confidence: 0.30
+    languages: ["en", "ja", "hi", "pa", "ar", "ru", "ch_sim"]
+    upscale_small_text: true
   language:
     enabled: true
     weight: 0.5
+    min_token_length: 3
   scene_cues:
     enabled: true
     weight: 0.5
+  toponym:
+    enabled: true
+    weight: 0.8
+    fuzzy_match_cutoff: 80.0
   landmark:
     enabled: true
     weight: 0.9

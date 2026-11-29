@@ -9,20 +9,21 @@ from typing import List, Optional, Tuple
 import numpy as np
 from PIL import Image, ImageOps
 
-from geolocator.grid.cells import cell_to_point, point_to_cell, spatial_nms
+from geolocator.fusion.engine import FusionEngine
+from geolocator.grid.cells import point_to_cell
 from geolocator.grid.priors import SpatialPrior
 from geolocator.schemas import (
     Candidate,
     Context,
     Coordinate,
-    Evidence,
     GranularityLevel,
     GranularityReason,
     HeatmapCell,
     ImageBundle,
     Prediction,
 )
-from geolocator.signals import exif, geoclip_prior
+from geolocator.signals import exif, geoclip_prior, language, ocr_text, scene_cues
+from geolocator.toponym import resolve
 from geolocator.toponym.reverse import ReverseGeocoder
 
 
@@ -70,13 +71,20 @@ def set_determinism_seed(seed: int = 42) -> None:
 class GeolocationPipeline:
     """Orchestrates multi-signal image geolocation, spatial fusion, and privacy rules."""
 
-    def __init__(self, reverse_geocoder: Optional[ReverseGeocoder] = None):
+    def __init__(
+        self,
+        reverse_geocoder: Optional[ReverseGeocoder] = None,
+        fusion_engine: Optional[FusionEngine] = None,
+    ):
         self.geocoder = reverse_geocoder or ReverseGeocoder()
         self.spatial_prior = SpatialPrior(resolution=4)
+        self.fusion_engine = fusion_engine or FusionEngine()
 
     def preload_models(self) -> None:
-        """Preload heavy neural models (GeoCLIP) once at application startup."""
+        """Preload heavy neural models (GeoCLIP, EasyOCR) once at application startup."""
         geoclip_prior.get_geoclip_model()
+        ocr_text.get_easyocr_reader()
+        language.get_lingua_detector()
 
     def prepare_image_bundle(
         self, image_bytes: bytes, mime_type: str = "image/jpeg"
@@ -155,65 +163,58 @@ class GeolocationPipeline:
             )
 
         # ---------------------------------------------------------
-        # STAGE 2: Global Visual Signals (GeoCLIP Prior)
+        # STAGE 2: Multi-Modal Signals Evaluation
         # ---------------------------------------------------------
+        # 2a. Global Visual Signals (GeoCLIP Prior)
         geoclip_result = await geoclip_prior.run(bundle, context, resolution=4)
-
-        # ---------------------------------------------------------
-        # STAGE 3: Spatial Fusion with Priors
-        # ---------------------------------------------------------
-        cell_log_probs = geoclip_result.cell_log_probs or {}
-        if not cell_log_probs:
-            # Fallback uniform over default cells
+        visual_cells = list((geoclip_result.cell_log_probs or {}).keys())
+        if not visual_cells:
             default_cell = point_to_cell(48.8566, 2.3522, 4)
-            cell_log_probs = {default_cell: 0.0}
+            visual_cells = [default_cell]
 
-        evaluated_cells = list(cell_log_probs.keys())
+        # 2b. OCR text extraction
+        ocr_result = await ocr_text.run(bundle, context)
+        ocr_tokens = []
+        if ocr_result.evidence and ocr_result.evidence.raw_output:
+            ocr_tokens = ocr_result.evidence.raw_output.get("tokens", [])
+
+        # 2c. Language & script detection (mapped to visual candidate cells)
+        lang_result = await language.run(
+            bundle, context, ocr_tokens=ocr_tokens, candidate_cells=visual_cells
+        )
+
+        # 2d. Toponym and brand gazetteer resolution
+        toponym_result = await resolve.run(
+            ocr_tokens=ocr_tokens, ctx=context, candidate_cells=visual_cells
+        )
+
+        # 2e. Scene cues (driving side, license plate formats)
+        cues_result = await scene_cues.run(bundle, context, candidate_cells=visual_cells)
+
+        signals_list = [geoclip_result, ocr_result, lang_result, toponym_result, cues_result]
+
+        # ---------------------------------------------------------
+        # STAGE 3: Probabilistic Spatial Fusion Engine
+        # ---------------------------------------------------------
+        evaluated_cells_set = set(visual_cells)
+        for s in signals_list:
+            if s.cell_log_probs:
+                evaluated_cells_set.update(s.cell_log_probs.keys())
+        evaluated_cells = list(evaluated_cells_set)
+
         prior_probs = self.spatial_prior.compute_prior_distribution(evaluated_cells)
+        fusion_out = self.fusion_engine.fuse(
+            evaluated_cells=evaluated_cells,
+            prior_probs=prior_probs,
+            signals=signals_list,
+            nms_radius_km=context.nms_radius_km,
+            top_k=5,
+        )
 
-        # Log-posterior = log(prior) + w * log_prob
-        w_geoclip = geoclip_result.evidence.weight
-        raw_log_probs = np.array([cell_log_probs[c] for c in evaluated_cells], dtype=np.float64)
-        log_priors = np.log(np.maximum(prior_probs, 1e-12))
-        log_posterior = log_priors + (w_geoclip * raw_log_probs)
-
-        # Numerically stable softmax
-        log_posterior -= np.max(log_posterior)
-        posterior_probs = np.exp(log_posterior)
-        norm = np.sum(posterior_probs)
-        if norm > 0:
-            posterior_probs /= norm
-
-        # Rank cells by posterior probability
-        ranked_indices = np.argsort(-posterior_probs)
-
-        active_signal_name = geoclip_result.name or "geoclip"
-
-        raw_candidates: List[Candidate] = []
-        heatmap: List[HeatmapCell] = []
-
-        for idx in ranked_indices:
-            c_id = evaluated_cells[idx]
-            p_val = float(posterior_probs[idx])
-            c_lat, c_lon = cell_to_point(c_id)
-            raw_candidates.append(
-                Candidate(
-                    lat=round(c_lat, 4),
-                    lon=round(c_lon, 4),
-                    prob=p_val,
-                    source=active_signal_name,
-                    cell_id=c_id,
-                )
-            )
-
-        for idx in ranked_indices[:20]:
-            c_id = evaluated_cells[idx]
-            p_val = float(posterior_probs[idx])
-            c_lat, c_lon = cell_to_point(c_id)
-            heatmap.append(HeatmapCell(cell_id=c_id, prob=round(p_val, 4), lat=c_lat, lon=c_lon))
-
-        # Apply Non-Maximum Suppression (NMS) to eliminate duplicate/proximate candidates (< 200 km apart)
-        candidates = spatial_nms(raw_candidates, min_distance_km=context.nms_radius_km, top_k=5)
+        candidates = fusion_out["candidates"]
+        heatmap = fusion_out["heatmap"]
+        evidences = fusion_out["evidences"]
+        top_prob = fusion_out["top_prob"]
 
         best_cand = candidates[0]
         best_coord = Coordinate(lat=best_cand.lat, lon=best_cand.lon)
@@ -221,7 +222,6 @@ class GeolocationPipeline:
         # ---------------------------------------------------------
         # STAGE 4: Conformal Calibration & Uncertainty Radius
         # ---------------------------------------------------------
-        top_prob = best_cand.prob
         if top_prob > 0.8:
             calibrated_radius_km = 25.0
         elif top_prob > 0.4:
@@ -290,16 +290,17 @@ class GeolocationPipeline:
             offline=context.offline_only,
         )
 
-        evidences: List[Evidence] = []
-        if exif_result.evidence is not None:
-            evidences.append(exif_result.evidence)
-        if geoclip_result.evidence is not None:
-            evidences.append(geoclip_result.evidence)
+        # Evidences: Only include signals that actually fired
+        if exif_result.evidence is not None and exif_result.evidence not in evidences:
+            evidences.insert(0, exif_result.evidence)
 
         total_latency_ms = (time.perf_counter() - start_time) * 1000
-        raw_out = geoclip_result.evidence.raw_output or {} if geoclip_result.evidence else {}
-        model_load_ms = float(raw_out.get("model_load_ms", 0.0))
-        inference_ms = float(raw_out.get("inference_ms", 0.0))
+        total_model_load_ms = 0.0
+        total_inference_ms = 0.0
+        for sig in signals_list:
+            if sig.evidence and sig.evidence.raw_output:
+                total_model_load_ms += float(sig.evidence.raw_output.get("model_load_ms", 0.0))
+                total_inference_ms += float(sig.evidence.raw_output.get("inference_ms", 0.0))
 
         return Prediction(
             best=coarse_best_coord,
@@ -313,8 +314,8 @@ class GeolocationPipeline:
             evidences=evidences,
             warnings=warnings,
             timings={
-                "model_load_ms": round(model_load_ms, 2),
-                "inference_ms": round(inference_ms, 2),
+                "model_load_ms": round(total_model_load_ms, 2),
+                "inference_ms": round(total_inference_ms, 2),
                 "total_ms": round(total_latency_ms, 2),
             },
         )

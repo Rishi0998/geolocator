@@ -1,0 +1,18 @@
+# Default Signal Fusion Weights & Temperatures (Baseline prior to Phase 4 calibration)
+
+weights:
+  exif: 1.0
+  geoclip: 0.8
+  ocr_text: 0.6
+  language: 0.5
+  scene_cues: 0.5
+  toponym: 0.8
+  landmark: 0.9
+  sun_shadow: 0.3
+
+temperatures:
+  geoclip: 1.0
+  ocr_text: 1.0
+  language: 1.2
+  scene_cues: 1.0
+  toponym: 0.8

@@ -1,0 +1,92 @@
+# Language and Script to Country Spatial Prior Mappings
+
+scripts:
+  hiragana:
+    countries: ["JP"]
+    weight: 0.98
+  katakana:
+    countries: ["JP"]
+    weight: 0.98
+  hangul:
+    countries: ["KR"]
+    weight: 0.98
+  cyrillic:
+    countries: ["RU", "UA", "BY", "KZ", "BG", "RS"]
+    weight: 0.85
+  devanagari:
+    countries: ["IN", "NP"]
+    weight: 0.90
+  arabic:
+    countries: ["EG", "SA", "AE", "MA", "DZ", "IQ", "JO"]
+    weight: 0.80
+  thai:
+    countries: ["TH"]
+    weight: 0.98
+  greek:
+    countries: ["GR", "CY"]
+    weight: 0.95
+  hebrew:
+    countries: ["IL"]
+    weight: 0.98
+
+languages:
+  ja:
+    primary_country: "JP"
+    distribution:
+      JP: 0.98
+  ko:
+    primary_country: "KR"
+    distribution:
+      KR: 0.98
+  hi:
+    primary_country: "IN"
+    distribution:
+      IN: 0.95
+  pa:
+    primary_country: "IN"
+    distribution:
+      IN: 0.70
+      PK: 0.30
+  ru:
+    primary_country: "RU"
+    distribution:
+      RU: 0.75
+      BY: 0.10
+      KZ: 0.10
+      UA: 0.05
+  de:
+    primary_country: "DE"
+    distribution:
+      DE: 0.75
+      AT: 0.15
+      CH: 0.10
+  fr:
+    primary_country: "FR"
+    distribution:
+      FR: 0.80
+      BE: 0.08
+      CH: 0.05
+      CA: 0.07
+  es:
+    primary_country: "ES"
+    distribution:
+      ES: 0.35
+      MX: 0.25
+      CO: 0.10
+      AR: 0.10
+      CL: 0.05
+      PE: 0.05
+  it:
+    primary_country: "IT"
+    distribution:
+      IT: 0.95
+      CH: 0.05
+  en:
+    primary_country: "US"
+    distribution:
+      US: 0.50
+      GB: 0.25
+      CA: 0.10
+      AU: 0.08
+      NZ: 0.03
+      IE: 0.04

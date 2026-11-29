@@ -1,0 +1,40 @@
+# Visual Scene Cues Configuration
+
+driving_side:
+  left:
+    countries: ["GB", "JP", "AU", "NZ", "IN", "ZA", "TH", "IE", "SG", "MY", "KE", "PK", "BD"]
+    weight: 0.70
+  right:
+    countries: ["US", "CA", "FR", "DE", "IT", "ES", "NL", "BR", "MX", "CN", "RU", "KR", "PL"]
+    weight: 0.70
+
+plate_formats:
+  european_long:
+    aspect_ratio_min: 4.0
+    aspect_ratio_max: 5.5
+    blue_stripe_left: true
+    countries: ["FR", "DE", "IT", "ES", "NL", "BE", "PL", "SE", "PT"]
+    weight: 0.65
+  north_american_square:
+    aspect_ratio_min: 1.8
+    aspect_ratio_max: 2.2
+    blue_stripe_left: false
+    countries: ["US", "CA", "MX"]
+    weight: 0.65
+  japanese_square:
+    aspect_ratio_min: 1.8
+    aspect_ratio_max: 2.2
+    characters: "kanji_kana"
+    countries: ["JP"]
+    weight: 0.80
+
+bollards:
+  white_with_red_reflector:
+    countries: ["FR", "DE", "PL", "CZ", "SK"]
+    weight: 0.60
+  red_and_white:
+    countries: ["AT", "CH", "IT"]
+    weight: 0.60
+  black_and_white:
+    countries: ["RU", "UA", "BY"]
+    weight: 0.60

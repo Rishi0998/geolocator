@@ -1,0 +1,65 @@
+# Regional Brand and Retail Chain Geolocation Profiles
+
+brands:
+  nysc:
+    name: "New York Sports Club"
+    aliases: ["nysc", "new york sports club", "new york sports clubs"]
+    country: "US"
+    regions: ["New York", "New Jersey", "Connecticut", "Massachusetts"]
+    centroid: [40.7589, -73.9851]
+    radius_km: 150.0
+    weight: 0.85
+
+  wawa:
+    name: "Wawa"
+    aliases: ["wawa"]
+    country: "US"
+    regions: ["Pennsylvania", "New Jersey", "Delaware", "Maryland", "Virginia", "Florida"]
+    centroid: [39.9526, -75.1652]
+    radius_km: 350.0
+    weight: 0.80
+
+  innout:
+    name: "In-N-Out Burger"
+    aliases: ["in-n-out", "in n out", "innout"]
+    country: "US"
+    regions: ["California", "Nevada", "Arizona", "Utah", "Texas"]
+    centroid: [34.0522, -118.2437]
+    radius_km: 600.0
+    weight: 0.80
+
+  tim_hortons:
+    name: "Tim Hortons"
+    aliases: ["tim hortons", "tims", "tim horton"]
+    country: "CA"
+    regions: ["Ontario", "Quebec", "British Columbia", "Alberta"]
+    centroid: [43.6532, -79.3832]
+    radius_km: 800.0
+    weight: 0.70
+
+  greggs:
+    name: "Greggs"
+    aliases: ["greggs"]
+    country: "GB"
+    regions: ["England", "Scotland", "Wales"]
+    centroid: [52.4862, -1.8904]
+    radius_km: 300.0
+    weight: 0.85
+
+  don_quijote:
+    name: "Don Quijote"
+    aliases: ["don quijote", "donki", "ドン・キホーテ"]
+    country: "JP"
+    regions: ["Tokyo", "Osaka", "Kanagawa", "Aichi"]
+    centroid: [35.6895, 139.6917]
+    radius_km: 400.0
+    weight: 0.85
+
+  woolworths_au:
+    name: "Woolworths"
+    aliases: ["woolworths", "woolies"]
+    country: "AU"
+    regions: ["New South Wales", "Victoria", "Queensland"]
+    centroid: [-33.8688, 151.2093]
+    radius_km: 800.0
+    weight: 0.75

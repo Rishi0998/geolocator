@@ -1,0 +1,34 @@
+[
+  {
+    "filename": "tokyo_plane.jpeg",
+    "expected_region": "Tokyo area",
+    "fast_1_crop": {
+      "latency_ms": 9811.4,
+      "inference_ms": 5050.57,
+      "dist_km_to_expected": 7867.8,
+      "top1_prob": 0.1038
+    },
+    "accurate_6_crops": {
+      "latency_ms": 27375.9,
+      "inference_ms": 27327.12,
+      "dist_km_to_expected": 7867.8,
+      "top1_prob": 0.0598
+    }
+  },
+  {
+    "filename": "nysc_manhattan.jpeg",
+    "expected_region": "New York City (Manhattan)",
+    "fast_1_crop": {
+      "latency_ms": 4726.6,
+      "inference_ms": 4715.91,
+      "dist_km_to_expected": 6221.7,
+      "top1_prob": 0.7054
+    },
+    "accurate_6_crops": {
+      "latency_ms": 35413.0,
+      "inference_ms": 35388.21,
+      "dist_km_to_expected": 6223.9,
+      "top1_prob": 0.1024
+    }
+  }
+]

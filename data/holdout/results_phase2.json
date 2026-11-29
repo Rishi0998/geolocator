@@ -1,0 +1,279 @@
+{
+  "phase": "phase2_results",
+  "timestamp": 1795929883.6028218,
+  "holdout_results": [
+    {
+      "filename": "tokyo_plane.jpeg",
+      "expected": {
+        "country": "Japan",
+        "region": "Tokyo area",
+        "lat": 35.6895,
+        "lon": 139.6917
+      },
+      "phase1_baseline_distance_km": 17662.05,
+      "phase2": {
+        "latency_ms": 13249.69,
+        "timings": {
+          "model_load_ms": 6245.05,
+          "inference_ms": 6944.82,
+          "total_ms": 13247.2
+        },
+        "granularity": "country",
+        "granularity_reason": "low_confidence",
+        "confidence_radius_km": 450.0,
+        "best_prediction": {
+          "lat": -35.0,
+          "lon": 143.0,
+          "address": "35.00\u00b0 S, 143.00\u00b0 E (Approximate Region)",
+          "distance_km_to_expected": 7867.81
+        },
+        "candidates": [
+          {
+            "rank": 1,
+            "lat": -35.0,
+            "lon": 143.0,
+            "prob": 0.1038,
+            "source": "geoclip+language",
+            "distance_km_to_expected": 7867.81
+          },
+          {
+            "rank": 2,
+            "lat": 37.0,
+            "lon": 22.0,
+            "prob": 0.1337,
+            "source": "geoclip+language",
+            "distance_km_to_expected": 9691.04
+          },
+          {
+            "rank": 3,
+            "lat": 63.0,
+            "lon": -117.0,
+            "prob": 0.0494,
+            "source": "geoclip+language",
+            "distance_km_to_expected": 7140.86
+          },
+          {
+            "rank": 4,
+            "lat": 49.0,
+            "lon": 9.0,
+            "prob": 0.0816,
+            "source": "geoclip+language",
+            "distance_km_to_expected": 9414.94
+          },
+          {
+            "rank": 5,
+            "lat": 38.0,
+            "lon": 20.0,
+            "prob": 0.027,
+            "source": "geoclip+language",
+            "distance_km_to_expected": 9738.93
+          }
+        ],
+        "evidences": [
+          {
+            "name": "geoclip",
+            "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-34.94\u00b0, 142.92\u00b0) across 1 image crops.",
+            "weight": 0.8,
+            "raw_output": {
+              "mode": "real",
+              "configured_mode": "real",
+              "top_cell": "84be433ffffffff",
+              "evaluated_cells_count": 146,
+              "multi_crop_count": 1,
+              "model_load_ms": 4589.58,
+              "inference_ms": 4869.19
+            }
+          },
+          {
+            "name": "ocr_text",
+            "description": "OCR extracted 4 text tokens: '84V', 'N86B4V', '\u7fbd\u7530', '\u8a13\u7df4\u98db\u884c\u5834'",
+            "weight": 0.6,
+            "raw_output": {
+              "tokens": [
+                {
+                  "text": "84V",
+                  "confidence": 0.999,
+                  "bbox": [
+                    [
+                      168,
+                      392
+                    ],
+                    [
+                      218,
+                      392
+                    ],
+                    [
+                      218,
+                      422
+                    ],
+                    [
+                      168,
+                      422
+                    ]
+                  ]
+                },
+                {
+                  "text": "N86B4V",
+                  "confidence": 0.418,
+                  "bbox": [
+                    [
+                      271,
+                      461
+                    ],
+                    [
+                      399,
+                      461
+                    ],
+                    [
+                      399,
+                      503
+                    ],
+                    [
+                      271,
+                      503
+                    ]
+                  ]
+                },
+                {
+                  "text": "\u7fbd\u7530",
+                  "confidence": 0.434,
+                  "bbox": [
+                    [
+                      952,
+                      424
+                    ],
+                    [
+                      1149,
+                      424
+                    ],
+                    [
+                      1149,
+                      521
+                    ],
+                    [
+                      952,
+                      521
+                    ]
+                  ]
+                },
+                {
+                  "text": "\u8a13\u7df4\u98db\u884c\u5834",
+                  "confidence": 0.735,
+                  "bbox": [
+                    [
+                      886,
+                      510
+                    ],
+                    [
+                      1225,
+                      510
+                    ],
+                    [
+                      1225,
+                      613
+                    ],
+                    [
+                      886,
+                      613
+                    ]
+                  ]
+                }
+              ],
+              "token_count": 4,
+              "model_load_ms": 1655.47,
+              "inference_ms": 2066.97
+            }
+          },
+          {
+            "name": "language",
+            "description": "Detected script 'kanji' and language 'none' indicating probable origin in ['JP', 'CN', 'TW'].",
+            "weight": 0.5,
+            "raw_output": {
+              "detected_script": "kanji",
+              "detected_language": null,
+              "target_countries": [
+                "JP",
+                "CN",
+                "TW"
+              ],
+              "script_ratios": {
+                "kanji": 0.636,
+                "latin": 0.364
+              },
+              "inference_ms": 8.66
+            }
+          }
+        ],
+        "warnings": [
+          "ML-only prediction: location is approximate.",
+          "Low confidence visual match: degraded to broad country level due to uncertainty."
+        ]
+      }
+    },
+    {
+      "filename": "nysc_manhattan.jpeg",
+      "expected": {
+        "country": "United States",
+        "region": "New York City (Manhattan)",
+        "lat": 40.758,
+        "lon": -73.9855
+      },
+      "phase1_baseline_distance_km": 6817.63,
+      "phase2": {
+        "latency_ms": 5793.17,
+        "timings": {
+          "model_load_ms": 0.0,
+          "inference_ms": 4563.87,
+          "total_ms": 5792.16
+        },
+        "granularity": "city",
+        "granularity_reason": "privacy",
+        "confidence_radius_km": 120.0,
+        "best_prediction": {
+          "lat": 49.84,
+          "lon": 8.85,
+          "address": "49.84\u00b0 N, 8.85\u00b0 E (Approximate Region)",
+          "distance_km_to_expected": 6221.67
+        },
+        "candidates": [
+          {
+            "rank": 1,
+            "lat": 49.84,
+            "lon": 8.85,
+            "prob": 0.7054,
+            "source": "geoclip",
+            "distance_km_to_expected": 6221.67
+          },
+          {
+            "rank": 2,
+            "lat": -34.94,
+            "lon": 142.92,
+            "prob": 0.2946,
+            "source": "geoclip",
+            "distance_km_to_expected": 16735.81
+          }
+        ],
+        "evidences": [
+          {
+            "name": "geoclip",
+            "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (49.84\u00b0, 8.85\u00b0) across 1 image crops.",
+            "weight": 0.8,
+            "raw_output": {
+              "mode": "real",
+              "configured_mode": "real",
+              "top_cell": "841fae3ffffffff",
+              "evaluated_cells_count": 24,
+              "multi_crop_count": 1,
+              "model_load_ms": 0.0,
+              "inference_ms": 4563.87
+            }
+          }
+        ],
+        "warnings": [
+          "ML-only prediction: location is approximate.",
+          "Street-level granularity withheld for privacy (ownership/permission not confirmed)."
+        ]
+      }
+    }
+  ]
+}

@@ -1,43 +1,78 @@
-"""Spatial prior distributions over H3 geographic cells."""
+"""Spatial prior distributions over H3 geographic cells with vector land mask."""
 
 from __future__ import annotations
 
-from typing import Dict, List
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
 from geolocator.grid.cells import cell_to_point
 
+try:
+    from shapely.geometry import Point, Polygon
+    from shapely.prepared import prep
+
+    _HAS_SHAPELY = True
+except ImportError:
+    _HAS_SHAPELY = False
+
+# Deep oceanic polygons where human presence / terrestrial photos are virtually zero
+OCEAN_BASINS = [
+    # Equatorial & Tropical Pacific Basin
+    [(-175.0, -10.0), (-110.0, -10.0), (-110.0, 10.0), (-175.0, 10.0)],
+    # North Pacific Basin (excluding Hawaiian archipelago: ~18-23N, 154-161W)
+    [(-175.0, 10.0), (-165.0, 10.0), (-165.0, 18.0), (-175.0, 18.0)],
+    [(-175.0, 24.0), (-150.0, 24.0), (-135.0, 48.0), (-175.0, 48.0)],
+    [(-150.0, 10.0), (-130.0, 10.0), (-130.0, 30.0), (-150.0, 30.0)],
+    # South Pacific Basin
+    [(-160.0, -50.0), (-90.0, -50.0), (-90.0, -10.0), (-160.0, -10.0)],
+    # Mid-Atlantic Trench (excluding Azores 36-40N, 25-32W and Canaries 27-30N, 13-19W)
+    [(-45.0, 0.0), (-25.0, 0.0), (-25.0, 25.0), (-45.0, 25.0)],
+    [(-48.0, -45.0), (-20.0, -45.0), (-20.0, -10.0), (-48.0, -10.0)],
+    # Southern Indian Ocean
+    [(65.0, -48.0), (105.0, -48.0), (105.0, -18.0), (65.0, -18.0)],
+]
+
+_PREPARED_OCEAN_POLYGONS: Optional[List[Any]] = None
+
+
+def _get_prepared_ocean_polygons():
+    global _PREPARED_OCEAN_POLYGONS
+    if _PREPARED_OCEAN_POLYGONS is None and _HAS_SHAPELY:
+        _PREPARED_OCEAN_POLYGONS = [prep(Polygon(coords)) for coords in OCEAN_BASINS]
+    return _PREPARED_OCEAN_POLYGONS
+
 
 def is_approximate_land(lat: float, lon: float) -> bool:
-    """Fast, dependency-free heuristic check whether coordinate is likely on land.
-
-    TODO: [Phase 2] Replace this coarse bounding-box heuristic with high-resolution
-    Natural Earth / GSHHG vector or raster land mask.
-    """
+    """Check whether coordinate is on land using Shapely vector polygons with non-zero ocean probability."""
     # Polar ice caps / Antarctica
     if lat < -60.0:
-        return True  # Antarctica landmass
+        return True
 
-    # Deep Pacific Ocean basin
-    if -45.0 < lat < 50.0 and -170.0 < lon < -125.0:
-        # Exclude Hawaii approximate box
-        if 18.0 <= lat <= 23.0 and -161.0 <= lon <= -154.0:
+    # Check Shapely prepared polygons if available
+    if _HAS_SHAPELY:
+        pt = Point(lon, lat)
+        polys = _get_prepared_ocean_polygons()
+        if polys:
+            for p in polys:
+                if p.contains(pt):
+                    return False
             return True
+
+    # Fallback bounding box heuristics if shapely unavailable
+    if -45.0 < lat < 50.0 and -170.0 < lon < -125.0:
+        if 18.0 <= lat <= 23.0 and -161.0 <= lon <= -154.0:
+            return True  # Hawaii
         return False
 
-    # Deep South Pacific
     if -55.0 < lat < 0.0 and -140.0 < lon < -80.0:
         return False
 
-    # Mid-Atlantic Ocean trench
     if -30.0 < lat < 45.0 and -45.0 < lon < -20.0:
-        # Exclude Azores / Canary Islands
         if 25.0 <= lat <= 40.0 and -32.0 <= lon <= -13.0:
-            return True
+            return True  # Azores / Canaries
         return False
 
-    # Southern Indian Ocean
     if -50.0 < lat < -15.0 and 60.0 < lon < 100.0:
         return False
 
@@ -58,11 +93,12 @@ class SpatialPrior:
 
         lat, lon = cell_to_point(cell_id)
 
-        # Baseline: Land mask penalty
+        # Vector land mask check
         on_land = is_approximate_land(lat, lon)
-        log_prob = 0.0 if on_land else -6.0  # ~400x lower prior for deep open ocean
+        # Deep open ocean penalty: log_prob = -6.0 (~400x lower prior, but strictly above zero)
+        log_prob = 0.0 if on_land else -6.0
 
-        # Latitude attenuation (extremely sparse human presence at extreme polar latitudes)
+        # Polar latitude attenuation
         if abs(lat) > 75.0:
             log_prob -= 3.0
 

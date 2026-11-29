@@ -74,4 +74,6 @@ markers = [
 filterwarnings = [
     "ignore:Using `httpx` with `starlette.testclient` is deprecated:Warning",
     "ignore:`torch.jit.script` is deprecated:FutureWarning",
+    "ignore:.*torch.ao.quantization is deprecated.*:DeprecationWarning",
+    "ignore:.*torch.quantize_per_tensor.*:UserWarning",
 ]
