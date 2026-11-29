@@ -132,8 +132,11 @@ async def run(
     model = get_geoclip_model() if mode == "real" else None
     model_load_ms = (time.perf_counter() - t_load_start) * 1000
 
-    # Configure crop count based on execution mode (1 for FAST, 6 for ACCURATE)
-    crop_count = 1 if ctx.mode.value == "fast" else 6
+    # Configure crop count from explicit setting, or default based on mode (1 for FAST, 6 for ACCURATE)
+    if ctx.multi_crop_count is not None:
+        crop_count = max(1, ctx.multi_crop_count)
+    else:
+        crop_count = 1 if ctx.mode.value == "fast" else 6
     crops = generate_multi_crops(image.data, crop_count=crop_count)
 
     cell_log_probs: Dict[str, float] = {}

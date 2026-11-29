@@ -9,7 +9,7 @@ from typing import List, Optional, Tuple
 import numpy as np
 from PIL import Image, ImageOps
 
-from geolocator.grid.cells import cell_to_point, point_to_cell
+from geolocator.grid.cells import cell_to_point, point_to_cell, spatial_nms
 from geolocator.grid.priors import SpatialPrior
 from geolocator.schemas import (
     Candidate,
@@ -51,6 +51,22 @@ def round_coordinates_for_granularity(
     return lat, lon
 
 
+def set_determinism_seed(seed: int = 42) -> None:
+    """Seed all pseudo-random number generators across standard library, numpy, and torch."""
+    import random
+
+    random.seed(seed)
+    np.random.seed(seed)
+    try:
+        import torch
+
+        torch.manual_seed(seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(seed)
+    except Exception:
+        pass
+
+
 class GeolocationPipeline:
     """Orchestrates multi-signal image geolocation, spatial fusion, and privacy rules."""
 
@@ -82,6 +98,7 @@ class GeolocationPipeline:
 
     async def locate(self, image_bytes: bytes, ctx: Optional[Context] = None) -> Prediction:
         """Run the end-to-end geolocation pipeline on an input image."""
+        set_determinism_seed(42)
         start_time = time.perf_counter()
         context = ctx or Context()
         bundle = self.prepare_image_bundle(image_bytes)
@@ -169,29 +186,34 @@ class GeolocationPipeline:
 
         # Rank cells by posterior probability
         ranked_indices = np.argsort(-posterior_probs)
-        top_k_indices = ranked_indices[:5]
 
-        candidates: List[Candidate] = []
+        active_signal_name = geoclip_result.name or "geoclip"
+
+        raw_candidates: List[Candidate] = []
         heatmap: List[HeatmapCell] = []
 
-        for idx in top_k_indices:
+        for idx in ranked_indices:
             c_id = evaluated_cells[idx]
             p_val = float(posterior_probs[idx])
             c_lat, c_lon = cell_to_point(c_id)
-            cand = Candidate(
-                lat=round(c_lat, 4),
-                lon=round(c_lon, 4),
-                prob=round(p_val, 4),
-                source="fusion",
-                cell_id=c_id,
+            raw_candidates.append(
+                Candidate(
+                    lat=round(c_lat, 4),
+                    lon=round(c_lon, 4),
+                    prob=p_val,
+                    source=active_signal_name,
+                    cell_id=c_id,
+                )
             )
-            candidates.append(cand)
 
         for idx in ranked_indices[:20]:
             c_id = evaluated_cells[idx]
             p_val = float(posterior_probs[idx])
             c_lat, c_lon = cell_to_point(c_id)
             heatmap.append(HeatmapCell(cell_id=c_id, prob=round(p_val, 4), lat=c_lat, lon=c_lon))
+
+        # Apply Non-Maximum Suppression (NMS) to eliminate duplicate/proximate candidates (< 200 km apart)
+        candidates = spatial_nms(raw_candidates, min_distance_km=context.nms_radius_km, top_k=5)
 
         best_cand = candidates[0]
         best_coord = Coordinate(lat=best_cand.lat, lon=best_cand.lon)
@@ -204,8 +226,10 @@ class GeolocationPipeline:
             calibrated_radius_km = 25.0
         elif top_prob > 0.4:
             calibrated_radius_km = 120.0
-        else:
+        elif top_prob > 0.02:
             calibrated_radius_km = 450.0
+        else:
+            calibrated_radius_km = 1000.0
 
         # ---------------------------------------------------------
         # STAGE 5: Privacy Granularity Enforcement
@@ -214,7 +238,13 @@ class GeolocationPipeline:
             "ML-only prediction: location is approximate.",
         ]
 
-        if top_prob < 0.25:
+        if top_prob < 0.02:
+            granularity = GranularityLevel.COUNTRY
+            granularity_reason = GranularityReason.LOW_CONFIDENCE
+            warnings.append(
+                "Flat posterior distribution (max probability < 2%): location uncertainty is global."
+            )
+        elif top_prob < 0.25:
             granularity = GranularityLevel.COUNTRY
             granularity_reason = GranularityReason.LOW_CONFIDENCE
             warnings.append(

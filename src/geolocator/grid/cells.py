@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import List, Optional, Set, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Set, Tuple
+
+if TYPE_CHECKING:
+    from geolocator.schemas import Candidate
 
 import numpy as np
 
@@ -157,3 +160,63 @@ def get_base_cells(resolution: int = 2) -> List[str]:
     for base in res0:
         cells.update(get_children(base, resolution))
     return list(cells)
+
+
+def spatial_nms(
+    candidates: List[Candidate],
+    min_distance_km: float = 200.0,
+    top_k: int = 5,
+) -> List[Candidate]:
+    """Perform Non-Maximum Suppression (NMS) on spatial candidate locations.
+
+    - Ensures no duplicate coordinates.
+    - Suppressed candidates within min_distance_km have their probabilities summed into the cluster leader.
+    - All returned candidates are at least min_distance_km apart.
+    - Labels each candidate's source by the contributing signals.
+    """
+    if not candidates:
+        return []
+
+    # Sort candidates strictly descending by posterior probability
+    sorted_cands = sorted(candidates, key=lambda c: c.prob, reverse=True)
+    clusters: List[Dict[str, Any]] = []
+
+    for cand in sorted_cands:
+        merged = False
+        for cluster in clusters:
+            lead = cluster["leader"]
+            dist = float(haversine_distance(lead.lat, lead.lon, cand.lat, cand.lon))
+            if dist < min_distance_km:
+                # Merge into this cluster
+                cluster["total_prob"] += cand.prob
+                if cand.source and cand.source not in cluster["sources"]:
+                    cluster["sources"].append(cand.source)
+                merged = True
+                break
+        if not merged:
+            clusters.append(
+                {
+                    "leader": cand,
+                    "total_prob": cand.prob,
+                    "sources": [cand.source] if cand.source else [],
+                }
+            )
+
+    output: List[Candidate] = []
+    # Avoid circular import at runtime
+    from geolocator.schemas import Candidate as CandClass
+
+    for cluster in clusters[:top_k]:
+        lead = cluster["leader"]
+        combined_source = "+".join(cluster["sources"]) if cluster["sources"] else lead.source
+        output.append(
+            CandClass(
+                lat=lead.lat,
+                lon=lead.lon,
+                prob=round(min(float(cluster["total_prob"]), 1.0), 4),
+                source=combined_source,
+                cell_id=lead.cell_id,
+            )
+        )
+
+    return output

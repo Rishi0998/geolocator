@@ -140,6 +140,15 @@ class Context(BaseModel):
         description="Whether the user confirmed ownership/permission for street-level resolution",
     )
     mode: PipelineMode = Field(default=PipelineMode.ACCURATE)
+    multi_crop_count: Optional[int] = Field(
+        default=None,
+        description="Explicit number of multi-scale crops to evaluate (defaults to 1 for fast, 6 for accurate)",
+    )
+    nms_radius_km: float = Field(
+        default=200.0,
+        ge=0.0,
+        description="Non-Maximum Suppression radius in km to prevent duplicate proximate candidates",
+    )
     time_hint: Optional[str] = Field(default=None, description="Optional ISO timestamp hint")
     region_hint: Optional[str] = Field(
         default=None, description="Optional bounding box or country hint"

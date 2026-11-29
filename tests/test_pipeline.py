@@ -63,3 +63,90 @@ async def test_pipeline_ml_only_privacy_policy():
     pred_owner = await pipeline.locate(jpeg_bytes, Context(owner_confirmed=True))
     assert pred_owner.granularity != GranularityLevel.EXACT
     assert pred_owner.confidence_radius_km > 1.0
+
+
+@pytest.mark.asyncio
+async def test_spatial_nms_candidate_filtering():
+    """Verify that candidate list applies NMS: at least 200 km apart, no duplicates, summed probs."""
+    from geolocator.grid.cells import haversine_distance
+
+    pipeline = GeolocationPipeline()
+    img = Image.new("RGB", (128, 128), color="purple")
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    jpeg_bytes = buf.getvalue()
+
+    ctx = Context(owner_confirmed=False, nms_radius_km=200.0)
+    pred = await pipeline.locate(jpeg_bytes, ctx)
+
+    # 1. No duplicates and at least 200 km apart between all pairs of candidates
+    cands = pred.candidates
+    assert len(cands) >= 1
+    for i in range(len(cands)):
+        for j in range(i + 1, len(cands)):
+            dist = float(haversine_distance(cands[i].lat, cands[i].lon, cands[j].lat, cands[j].lon))
+            assert dist >= 200.0, f"Candidates {i} and {j} too close: {dist:.1f} km < 200.0 km"
+
+    # 2. Contributing signal labeled as source
+    for c in cands:
+        assert c.source in ["geoclip", "geoclip+fusion"] or "geoclip" in c.source
+
+
+@pytest.mark.asyncio
+async def test_pipeline_determinism():
+    """Verify that running the same image twice produces an identical Prediction (excluding timings)."""
+    pipeline = GeolocationPipeline()
+    img = Image.new("RGB", (128, 128), color="orange")
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    jpeg_bytes = buf.getvalue()
+
+    ctx = Context(owner_confirmed=False)
+    pred1 = await pipeline.locate(jpeg_bytes, ctx)
+    pred2 = await pipeline.locate(jpeg_bytes, ctx)
+
+    d1 = pred1.model_dump(exclude={"timings"})
+    d2 = pred2.model_dump(exclude={"timings"})
+    assert d1 == d2, "Pipeline output was not strictly deterministic"
+
+
+@pytest.mark.asyncio
+async def test_flat_posterior_degrades_granularity(monkeypatch):
+    """Verify that a flat posterior distribution (max prob < 2%) always degrades granularity and never reports a confident point."""
+    pipeline = GeolocationPipeline()
+    img = Image.new("RGB", (128, 128), color="navy")
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    jpeg_bytes = buf.getvalue()
+
+    # Mock geoclip_prior to return a completely flat distribution over 100 cells
+    from geolocator.grid.cells import point_to_cell
+    from geolocator.schemas import Evidence, SignalResult
+
+    async def mock_flat_run(*args, **kwargs):
+        # 100 cells with identical log prob 0.0 -> max prob = 0.01 (1%) < 2%
+        flat_cells = {
+            point_to_cell(lat, lon, 4): 0.0
+            for lat in range(-40, 50, 10)
+            for lon in range(-40, 50, 10)
+        }
+        return SignalResult(
+            name="geoclip",
+            evidence=Evidence(name="geoclip", description="Flat test prior", weight=1.0),
+            cell_log_probs=flat_cells,
+        )
+
+    from geolocator.signals import geoclip_prior
+
+    monkeypatch.setattr(geoclip_prior, "run", mock_flat_run)
+
+    pred = await pipeline.locate(jpeg_bytes, Context(owner_confirmed=True))
+
+    # Must degrade to COUNTRY level due to low confidence despite owner_confirmed=True
+    assert pred.granularity == GranularityLevel.COUNTRY
+    assert pred.granularity_reason == GranularityReason.LOW_CONFIDENCE
+    assert pred.confidence_radius_km >= 450.0
+    # Coordinates coarsened to integer degrees (0 decimals)
+    assert round(pred.best.lat, 0) == pred.best.lat
+    assert round(pred.best.lon, 0) == pred.best.lon
+    assert any("Flat posterior" in w or "Low confidence" in w for w in pred.warnings)
