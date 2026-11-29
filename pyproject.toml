@@ -69,6 +69,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
     "network: tests that require live external network connectivity",
+    "slow: Tests that execute heavy neural model inference (GeoCLIP, EasyOCR)",
     "todo_phase2_landmask: Track replacement of coarse prior with real land raster mask in Phase 2",
 ]
 filterwarnings = [

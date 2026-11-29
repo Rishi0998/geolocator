@@ -217,3 +217,76 @@ async def test_language_signal_shifts_mass_to_japan():
     # Shift must visibly increase probability to Japan by multiple times
     assert mass_after > 0.70, f"Mass in Japan after language signal was only {mass_after:.2f}"
     assert mass_after > mass_before * 5, "Mass did not shift visibly to Japan"
+
+
+@pytest.mark.asyncio
+async def test_chinese_only_shifts_mass_to_china_taiwan_not_japan():
+    """Verify that a Chinese-only (no kana) sign shifts posterior mass to China/Taiwan, NOT Japan, and caps log-odds."""
+    import numpy as np
+
+    from geolocator.fusion.engine import FusionEngine
+    from geolocator.grid.cells import haversine_distance, point_to_cell
+
+    # Coordinates
+    tokyo_cell = point_to_cell(35.6895, 139.6917, 4)
+    beijing_cell = point_to_cell(39.9042, 116.4074, 4)
+    taipei_cell = point_to_cell(25.0330, 121.5654, 4)
+    paris_cell = point_to_cell(48.8566, 2.3522, 4)
+
+    candidates = [beijing_cell, taipei_cell, tokyo_cell, paris_cell]
+    prior = np.array([0.25, 0.25, 0.25, 0.25], dtype=np.float64)
+
+    # Pure Chinese sign with Han ideographs and zero kana
+    chinese_tokens = [
+        {"text": "北京欢迎你", "confidence": 0.95},
+        {"text": "地铁车站", "confidence": 0.90},
+    ]
+    bundle = ImageBundle(data=b"dummy", width=100, height=100)
+
+    sig = await language.run(
+        bundle, Context(), ocr_tokens=chinese_tokens, candidate_cells=candidates
+    )
+
+    assert sig.evidence is not None
+    target_countries = sig.evidence.raw_output["target_countries"]
+
+    # Target countries must include China and/or Taiwan, and strictly exclude Japan
+    assert "CN" in target_countries or "TW" in target_countries
+    assert "JP" not in target_countries, (
+        f"Japan should not be targeted for Chinese-only sign: {target_countries}"
+    )
+
+    # Verify capping on language signal log-odds (max boost / temp <= 2.5)
+    for _c_id, lprob in (sig.cell_log_probs or {}).items():
+        assert lprob <= 2.5 + 1e-4, f"Language log-odds exceeded cap: {lprob}"
+
+    # Fuse with prior and check posterior mass shift
+    engine = FusionEngine()
+    evaluated = list(set(candidates).union((sig.cell_log_probs or {}).keys()))
+    prior_full = np.ones(len(evaluated), dtype=np.float64) / len(evaluated)
+    for i, c in enumerate(evaluated):
+        if c in candidates:
+            prior_full[i] = prior[candidates.index(c)]
+        else:
+            prior_full[i] = 0.01
+    prior_full /= np.sum(prior_full)
+
+    res = engine.fuse(evaluated, prior_full, [sig])
+
+    def mass_in_region(target_lat, target_lon, max_dist_km):
+        total_m = 0.0
+        for cand in res["candidates"]:
+            clat, clon = cand.lat, cand.lon
+            if haversine_distance(clat, clon, target_lat, target_lon) <= max_dist_km:
+                total_m += cand.prob
+        return total_m
+
+    # China/Taiwan mass (Beijing + Taipei) vs Japan (Tokyo)
+    mass_china = mass_in_region(39.9042, 116.4074, 1500.0)
+    mass_taiwan = mass_in_region(25.0330, 121.5654, 400.0)
+    mass_japan = mass_in_region(35.6895, 139.6917, 800.0)
+
+    combined_cn_tw = mass_china + mass_taiwan
+    assert combined_cn_tw > 0.80, f"Mass in China/Taiwan was only {combined_cn_tw:.2f}"
+    assert mass_japan < 0.10, f"Mass in Japan should be depleted, got: {mass_japan:.2f}"
+    assert combined_cn_tw > mass_japan * 8, "Mass did not shift decisively to China/Taiwan over Japan"

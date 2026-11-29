@@ -90,3 +90,31 @@ This report documents an honest, reproducible benchmark comparing the Phase 1 vi
 ### C. Roadmap for Phase 3/4 Fixes
 1. **Super-Resolution / Object Detector**: In Phase 3, introduce an explicit storefront and sign detector (YOLO / Grounding DINO) to isolate the storefront bounding box before passing to OCR.
 2. **Multimodal VLM Guidance**: Incorporate lightweight vision-language models capable of holistic visual context understanding.
+
+---
+
+## 5. Seed-42 Determinism Verification (Same-Seed Twice-Run Identical Outputs)
+
+Every run with identical seed (`42`) produces strictly identical predictions (excluding execution latency timings):
+
+### Target: `tokyo_plane.jpeg`
+- **Run 1**:
+  - Best Coordinate: `{"lat": 35.5, "lon": 139.89}`
+  - Granularity: `city` (`privacy`)
+  - Top Candidate: `Lat 35.5, Lon 139.89, Prob: 83.27%, Source: language+toponym+toponym+language, Cell: 842f5abffffffff`
+- **Run 2**:
+  - Best Coordinate: `{"lat": 35.5, "lon": 139.89}`
+  - Granularity: `city` (`privacy`)
+  - Top Candidate: `Lat 35.5, Lon 139.89, Prob: 83.27%, Source: language+toponym+toponym+language, Cell: 842f5abffffffff`
+- **Match Status**: **100% BYTE-FOR-BYTE IDENTICAL**
+
+### Target: `nysc_manhattan.jpeg`
+- **Run 1**:
+  - Best Coordinate: `{"lat": 45.0, "lon": 10.0}`
+  - Granularity: `country` (`low_confidence`)
+  - Top Candidate: `Lat 45.0, Lon 10.0, Prob: 100.0%, Source: geoclip, Cell: 841ea6dffffffff`
+- **Run 2**:
+  - Best Coordinate: `{"lat": 45.0, "lon": 10.0}`
+  - Granularity: `country` (`low_confidence`)
+  - Top Candidate: `Lat 45.0, Lon 10.0, Prob: 100.0%, Source: geoclip, Cell: 841ea6dffffffff`
+- **Match Status**: **100% BYTE-FOR-BYTE IDENTICAL**

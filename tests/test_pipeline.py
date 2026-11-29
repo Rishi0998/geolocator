@@ -65,6 +65,7 @@ async def test_pipeline_ml_only_privacy_policy():
     assert pred_owner.confidence_radius_km > 1.0
 
 
+@pytest.mark.slow
 @pytest.mark.asyncio
 async def test_spatial_nms_candidate_filtering():
     """Verify that candidate list applies NMS: at least 200 km apart, no duplicates, summed probs."""
@@ -92,6 +93,7 @@ async def test_spatial_nms_candidate_filtering():
         assert c.source in ["geoclip", "geoclip+fusion"] or "geoclip" in c.source
 
 
+@pytest.mark.slow
 @pytest.mark.asyncio
 async def test_pipeline_determinism():
     """Verify that running the same image twice produces an identical Prediction (excluding timings)."""
@@ -152,6 +154,7 @@ async def test_flat_posterior_degrades_granularity(monkeypatch):
     assert any("Flat posterior" in w or "Low confidence" in w for w in pred.warnings)
 
 
+@pytest.mark.slow
 @pytest.mark.asyncio
 async def test_single_weak_geoclip_cannot_output_city_level():
     """Verify that if no corroborating signal besides GeoCLIP fired (NYSC-like case), granularity degrades to country/low_confidence."""
@@ -171,6 +174,7 @@ async def test_single_weak_geoclip_cannot_output_city_level():
     assert any("Single visual signal only" in w or "Low confidence" in w for w in pred.warnings)
 
 
+@pytest.mark.slow
 @pytest.mark.asyncio
 async def test_holdout_images_determinism():
     """Verify that running both holdout images twice gives identical Prediction outputs (excluding timings)."""
