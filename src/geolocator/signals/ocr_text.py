@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import logging
+import re
 import time
 from typing import Any, Dict, List, Optional
 
@@ -13,6 +14,39 @@ from PIL import Image
 from geolocator.schemas import Context, Evidence, ImageBundle, SignalResult
 
 logger = logging.getLogger("geolocator.signals.ocr_text")
+
+
+def is_plausible_token(text: str, conf: float, min_conf: float = 0.35) -> bool:
+    """Filter out noise, low confidence tokens, and mixed alphanumeric junk like '84V'."""
+    clean = text.strip()
+    if len(clean) < 2 or conf < min_conf:
+        return False
+
+    # Keep all tokens with CJK / non-Latin characters (Kanji, Kana, Cyrillic, etc.)
+    has_non_latin = bool(
+        re.search(
+            r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u0400-\u04ff\u0900-\u097f]",
+            clean,
+        )
+    )
+    if has_non_latin:
+        return True
+
+    # Check for mixed alphanumeric junk like '84V', '1A', 'N86B4V'
+    digits = sum(c.isdigit() for c in clean)
+    alphas = sum(c.isalpha() for c in clean)
+
+    # Reject short mixed tokens like '84V' with <= 4 chars and both digits and letters
+    if len(clean) <= 4 and digits > 0 and alphas > 0:
+        return False
+
+    # Reject predominantly digits with random 1 letter (e.g. '982B')
+    if digits >= 2 and alphas == 1 and len(clean) <= 5:
+        return False
+
+    # Accept pure alphabetic words or recognizable patterns
+    return alphas >= 2
+
 
 _EASYOCR_READER: Optional[Any] = None
 _EASYOCR_LANGUAGES: List[str] = ["en"]
@@ -82,7 +116,7 @@ async def run(
 
         for bbox, text, prob in raw_results:
             clean_text = str(text).strip()
-            if prob >= min_confidence and len(clean_text) >= 2:
+            if is_plausible_token(clean_text, float(prob), min_conf=min_confidence):
                 # Convert bbox points to serializable format
                 bbox_serializable = [[int(pt[0]), int(pt[1])] for pt in bbox]
                 extracted_tokens.append(

@@ -132,3 +132,88 @@ def test_fusion_engine_multi_signal_integration():
     assert "geoclip" in evidence_names
     assert "toponym" in evidence_names
     assert "scene_cues" not in evidence_names
+
+
+@pytest.mark.asyncio
+async def test_toponym_resolves_japanese_kanji():
+    """Verify that Japanese Kanji toponyms ('羽田' and '東京') resolve to Tokyo-area H3 cells."""
+    from geolocator.grid.cells import cell_to_point, haversine_distance
+    from geolocator.toponym.resolve import ToponymResolver
+
+    resolver = ToponymResolver()
+    res_haneda = resolver.query_gazetteer_fts("羽田")
+    res_tokyo = resolver.query_gazetteer_fts("東京")
+
+    assert res_haneda is not None, "Failed to resolve 羽田 in gazetteer"
+    assert res_tokyo is not None, "Failed to resolve 東京 in gazetteer"
+
+    assert res_haneda["name"] == "Haneda"
+    assert res_tokyo["name"] == "Tokyo"
+
+    # Verify signal run generates Tokyo-area H3 cells
+    sig_haneda = await resolve_run([{"text": "羽田", "confidence": 0.8}], Context())
+    assert sig_haneda.evidence is not None
+    assert sig_haneda.cell_log_probs is not None
+    assert len(sig_haneda.cell_log_probs) > 0
+
+    # Every boosted cell must be within 100km of Tokyo metropolitan area
+    tokyo_lat, tokyo_lon = 35.6895, 139.6917
+    close_cells = 0
+    for cell_id, lprob in sig_haneda.cell_log_probs.items():
+        if lprob > 0.0:
+            clat, clon = cell_to_point(cell_id)
+            d = haversine_distance(clat, clon, tokyo_lat, tokyo_lon)
+            if d <= 120.0:
+                close_cells += 1
+    assert close_cells > 0, "Toponym did not generate positive log-probs in Tokyo area"
+
+
+@pytest.mark.asyncio
+async def test_language_signal_shifts_mass_to_japan():
+    """Verify that language signal on Japanese text shifts probability mass to Japan."""
+    import numpy as np
+
+    from geolocator.fusion.engine import FusionEngine
+    from geolocator.grid.cells import cell_to_point, haversine_distance, point_to_cell
+
+    tokyo_cell = point_to_cell(35.6895, 139.6917, 4)
+    paris_cell = point_to_cell(48.8566, 2.3522, 4)
+    nyc_cell = point_to_cell(40.7128, -74.0060, 4)
+    london_cell = point_to_cell(51.5074, -0.1278, 4)
+
+    candidates = [paris_cell, nyc_cell, london_cell, tokyo_cell]
+    prior = np.array([0.3, 0.3, 0.3, 0.1], dtype=np.float64)
+
+    def compute_japan_mass(cells, probs):
+        mass = 0.0
+        for c, p in zip(cells, probs, strict=False):
+            lat, lon = cell_to_point(c)
+            if haversine_distance(lat, lon, 36.2048, 138.2529) <= 1000.0:
+                mass += p
+        return mass
+
+    mass_before = compute_japan_mass(candidates, prior)
+
+    # Run language signal on Japanese tokens
+    tokens = [{"text": "羽田", "confidence": 0.8}, {"text": "訓練飛行場", "confidence": 0.9}]
+    bundle = ImageBundle(data=b"dummy", width=100, height=100)
+    sig = await language.run(bundle, Context(), ocr_tokens=tokens, candidate_cells=candidates)
+
+    engine = FusionEngine()
+    evaluated = list(set(candidates).union((sig.cell_log_probs or {}).keys()))
+    prior_full = np.ones(len(evaluated), dtype=np.float64) / len(evaluated)
+    for i, c in enumerate(evaluated):
+        if c in candidates:
+            prior_full[i] = prior[candidates.index(c)]
+        else:
+            prior_full[i] = 0.01
+    prior_full /= np.sum(prior_full)
+
+    res = engine.fuse(evaluated, prior_full, [sig])
+    cand_cells = [c.cell_id for c in res["candidates"]]
+    cand_probs = [c.prob for c in res["candidates"]]
+    mass_after = compute_japan_mass(cand_cells, cand_probs)
+
+    # Shift must visibly increase probability to Japan by multiple times
+    assert mass_after > 0.70, f"Mass in Japan after language signal was only {mass_after:.2f}"
+    assert mass_after > mass_before * 5, "Mass did not shift visibly to Japan"

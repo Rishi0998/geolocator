@@ -73,12 +73,12 @@ class ToponymResolver:
         return None
 
     def query_gazetteer_fts(self, token: str, cutoff: float = 80.0) -> Optional[Dict[str, Any]]:
-        """Search SQLite FTS5 gazetteer for matching city or toponym."""
+        """Search SQLite FTS5 gazetteer for matching city or toponym, including alternate names."""
         if not self.db_path.exists():
             return None
 
         clean_token = token.strip()
-        if len(clean_token) < 3:
+        if len(clean_token) < 2:
             return None
 
         conn = sqlite3.connect(self.db_path)
@@ -88,49 +88,60 @@ class ToponymResolver:
             fts_query = f'"{clean_token}"*'
             cursor.execute(
                 """
-                SELECT p.id, p.name, p.ascii_name, p.country_code, p.admin1, p.lat, p.lon, p.population
+                SELECT p.id, p.name, p.alt_names, p.country_code, p.admin1, p.lat, p.lon, p.population
                 FROM places_fts f
                 JOIN places p ON f.rowid = p.id
                 WHERE places_fts MATCH ?
                 ORDER BY p.population DESC
-                LIMIT 5
+                LIMIT 10
                 """,
                 (fts_query,),
             )
             rows = cursor.fetchall()
             if not rows:
-                # Try direct name like query
+                # Try direct name / alt_name like query
                 cursor.execute(
                     """
-                    SELECT id, name, ascii_name, country_code, admin1, lat, lon, population
+                    SELECT id, name, alt_names, country_code, admin1, lat, lon, population
                     FROM places
-                    WHERE name LIKE ? OR ascii_name LIKE ?
+                    WHERE name LIKE ? OR ascii_name LIKE ? OR alt_names LIKE ?
                     ORDER BY population DESC
-                    LIMIT 5
+                    LIMIT 10
                     """,
-                    (f"%{clean_token}%", f"%{clean_token}%"),
+                    (f"%{clean_token}%", f"%{clean_token}%", f"%{clean_token}%"),
                 )
                 rows = cursor.fetchall()
 
             if rows:
-                # Evaluate fuzzy match against the best candidates
+                # Evaluate fuzzy match against the best candidates and their alternate names
                 best_match = None
                 best_score = 0.0
                 for row in rows:
                     name = row[1]
-                    score = rapidfuzz.fuzz.token_sort_ratio(clean_token.lower(), name.lower())
-                    if score > best_score and score >= cutoff:
-                        best_score = score
-                        best_match = {
-                            "type": "toponym",
-                            "name": name,
-                            "country": row[3],
-                            "admin1": row[4],
-                            "centroid": (float(row[5]), float(row[6])),
-                            "radius_km": 80.0,
-                            "population": row[7],
-                            "score": score,
-                        }
+                    alt_names_str = row[2] or ""
+                    variants = [name] + [a.strip() for a in alt_names_str.split(",") if a.strip()]
+
+                    for v in variants:
+                        if clean_token.lower() == v.lower():
+                            score = 100.0
+                        else:
+                            score = float(
+                                rapidfuzz.fuzz.token_sort_ratio(clean_token.lower(), v.lower())
+                            )
+
+                        if score > best_score and score >= cutoff:
+                            best_score = score
+                            best_match = {
+                                "type": "toponym",
+                                "name": name,
+                                "matched_variant": v,
+                                "country": row[3],
+                                "admin1": row[4],
+                                "centroid": (float(row[5]), float(row[6])),
+                                "radius_km": 80.0,
+                                "population": row[7],
+                                "score": score,
+                            }
                 return best_match
         except Exception as e:
             logger.warning("Gazetteer FTS search error: %s", e)
@@ -195,19 +206,26 @@ async def run(
     match_name = match.get("name", "Unknown")
     match_type = match.get("type", "toponym")
 
-    # Project spatial log-probabilities over candidate cells
+    # Project spatial log-probabilities over candidate cells and inject target H3 disk
+    from geolocator.grid.cells import get_disk, point_to_cell
+
     cell_log_probs: Dict[str, float] = {}
-    if candidate_cells:
-        for c in candidate_cells:
-            clat, clon = cell_to_point(c)
-            dist = float(haversine_distance(clat, clon, target_lat, target_lon))
-            if dist <= radius_km:
-                # Strong positive prior
-                cell_log_probs[c] = float(4.0 * (1.0 - (dist / radius_km)))
-            elif dist <= radius_km * 2.0:
-                cell_log_probs[c] = 0.0
-            else:
-                cell_log_probs[c] = -4.0
+    target_cell = point_to_cell(target_lat, target_lon, resolution=4)
+    target_disk = get_disk(target_cell, ring=2)
+
+    eval_cells = set(candidate_cells or [])
+    eval_cells.update(target_disk)
+
+    for c in eval_cells:
+        clat, clon = cell_to_point(c)
+        dist = float(haversine_distance(clat, clon, target_lat, target_lon))
+        if dist <= radius_km:
+            # Strong positive prior
+            cell_log_probs[c] = float(4.0 * (1.0 - (dist / radius_km)))
+        elif dist <= radius_km * 2.0:
+            cell_log_probs[c] = 0.0
+        else:
+            cell_log_probs[c] = -4.0
 
     evidence = Evidence(
         name="toponym",

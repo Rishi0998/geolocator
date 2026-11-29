@@ -150,3 +150,57 @@ async def test_flat_posterior_degrades_granularity(monkeypatch):
     assert round(pred.best.lat, 0) == pred.best.lat
     assert round(pred.best.lon, 0) == pred.best.lon
     assert any("Flat posterior" in w or "Low confidence" in w for w in pred.warnings)
+
+
+@pytest.mark.asyncio
+async def test_single_weak_geoclip_cannot_output_city_level():
+    """Verify that if no corroborating signal besides GeoCLIP fired (NYSC-like case), granularity degrades to country/low_confidence."""
+    pipeline = GeolocationPipeline()
+    # Image with no readable text, no EXIF, no cues (e.g. solid building pattern)
+    img = Image.new("RGB", (300, 300), color=(180, 160, 140))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    jpeg_bytes = buf.getvalue()
+
+    ctx = Context(owner_confirmed=True)  # Even with owner_confirmed=True
+    pred = await pipeline.locate(jpeg_bytes, ctx)
+
+    # Must degrade to COUNTRY level and LOW_CONFIDENCE reason
+    assert pred.granularity == GranularityLevel.COUNTRY
+    assert pred.granularity_reason == GranularityReason.LOW_CONFIDENCE
+    assert any("Single visual signal only" in w or "Low confidence" in w for w in pred.warnings)
+
+
+@pytest.mark.asyncio
+async def test_holdout_images_determinism():
+    """Verify that running both holdout images twice gives identical Prediction outputs (excluding timings)."""
+    import copy
+    from pathlib import Path
+
+    pipeline = GeolocationPipeline()
+    holdout_dir = Path("data/holdout")
+    images = ["tokyo_plane.jpeg", "nysc_manhattan.jpeg"]
+
+    def strip_timings(pred_dict: dict) -> dict:
+        d = copy.deepcopy(pred_dict)
+        d.pop("timings", None)
+        for ev in d.get("evidences", []):
+            if isinstance(ev.get("raw_output"), dict):
+                ev["raw_output"].pop("inference_ms", None)
+                ev["raw_output"].pop("model_load_ms", None)
+        return d
+
+    for img_name in images:
+        img_path = holdout_dir / img_name
+        if not img_path.exists():
+            continue
+        with open(img_path, "rb") as f:
+            img_bytes = f.read()
+
+        ctx = Context(owner_confirmed=False)
+        pred1 = await pipeline.locate(img_bytes, ctx)
+        pred2 = await pipeline.locate(img_bytes, ctx)
+
+        d1 = strip_timings(pred1.model_dump())
+        d2 = strip_timings(pred2.model_dump())
+        assert d1 == d2, f"Holdout image {img_name} produced non-deterministic output across runs"

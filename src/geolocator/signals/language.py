@@ -9,7 +9,6 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from geolocator.grid.cells import cell_to_point
 from geolocator.schemas import Context, Evidence, ImageBundle, SignalResult
 
 logger = logging.getLogger("geolocator.signals.language")
@@ -177,33 +176,48 @@ async def run(
     if not detected_script and not detected_language and not target_countries:
         return SignalResult(name="language", evidence=None, cell_log_probs=None)
 
-    # Project country priors onto candidate cells
+    # Project country priors onto candidate cells and inject representative country H3 cells
     cell_log_probs: Dict[str, float] = {}
-    # Approximate centroid boxes for common target countries
+    # Approximate centroid boxes and coverage radii for common target countries
     country_centroids = {
-        "JP": (36.2048, 138.2529, 600.0),
+        "JP": (36.2048, 138.2529, 900.0),
         "US": (37.0902, -95.7129, 2500.0),
-        "FR": (46.2276, 2.2137, 500.0),
-        "DE": (51.1657, 10.4515, 450.0),
-        "GB": (55.3781, -3.4360, 450.0),
-        "IN": (20.5937, 78.9629, 1200.0),
-        "KR": (35.9078, 127.7669, 300.0),
+        "FR": (46.2276, 2.2137, 600.0),
+        "DE": (51.1657, 10.4515, 500.0),
+        "GB": (55.3781, -3.4360, 500.0),
+        "IN": (20.5937, 78.9629, 1400.0),
+        "KR": (35.9078, 127.7669, 400.0),
         "RU": (61.5240, 105.3188, 3000.0),
     }
 
-    from geolocator.grid.cells import haversine_distance
+    from geolocator.grid.cells import (
+        cell_to_point,
+        get_disk,
+        haversine_distance,
+        point_to_cell,
+    )
 
-    if candidate_cells and target_countries:
-        for c in candidate_cells:
+    if target_countries:
+        eval_cells = set(candidate_cells or [])
+        for country in target_countries:
+            if country in country_centroids:
+                c_lat, c_lon, _ = country_centroids[country]
+                c_cell = point_to_cell(c_lat, c_lon, resolution=4)
+                eval_cells.update(get_disk(c_cell, ring=2))
+            if country == "JP":
+                # Ensure primary Japanese metropolitan regions are represented
+                eval_cells.update(get_disk(point_to_cell(35.6895, 139.6917, 4), ring=1))
+                eval_cells.update(get_disk(point_to_cell(34.6937, 135.5023, 4), ring=1))
+
+        for c in eval_cells:
             clat, clon = cell_to_point(c)
-            # Evaluate min distance to any target country centroid
-            best_penalty = -4.0
+            best_penalty = -5.0
             for country in target_countries:
                 if country in country_centroids:
                     c_lat, c_lon, radius = country_centroids[country]
                     dist = float(haversine_distance(clat, clon, c_lat, c_lon))
                     if dist <= radius:
-                        best_penalty = 2.0  # Positive boost for matching country
+                        best_penalty = 3.0  # Decisive positive log-odds for matching country
                         break
                     elif dist <= radius * 1.5:
                         best_penalty = max(best_penalty, 0.0)

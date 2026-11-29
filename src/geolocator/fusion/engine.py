@@ -151,9 +151,13 @@ class FusionEngine:
         candidates = spatial_nms(raw_candidates, min_distance_km=nms_radius_km, top_k=top_k)
 
         top_prob = candidates[0].prob if candidates else 0.0
+        survivor_mass = sum(c.prob for c in candidates)
+        other_prob = round(max(0.0, 1.0 - survivor_mass), 4)
+
         return {
             "candidates": candidates,
             "heatmap": heatmap,
             "evidences": active_evidences,
             "top_prob": top_prob,
+            "other_prob": other_prob,
         }

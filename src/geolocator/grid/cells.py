@@ -202,6 +202,9 @@ def spatial_nms(
                 }
             )
 
+    # Sort merged clusters strictly descending by total posterior probability
+    clusters.sort(key=lambda cl: cl["total_prob"], reverse=True)
+
     output: List[Candidate] = []
     # Avoid circular import at runtime
     from geolocator.schemas import Candidate as CandClass

@@ -21,6 +21,7 @@ from geolocator.schemas import (
     HeatmapCell,
     ImageBundle,
     Prediction,
+    SignalResult,
 )
 from geolocator.signals import exif, geoclip_prior, language, ocr_text, scene_cues
 from geolocator.toponym import resolve
@@ -165,33 +166,46 @@ class GeolocationPipeline:
         # ---------------------------------------------------------
         # STAGE 2: Multi-Modal Signals Evaluation
         # ---------------------------------------------------------
+        enabled_signals = context.active_signals
+        signals_list: List[SignalResult] = []
+
         # 2a. Global Visual Signals (GeoCLIP Prior)
-        geoclip_result = await geoclip_prior.run(bundle, context, resolution=4)
-        visual_cells = list((geoclip_result.cell_log_probs or {}).keys())
+        visual_cells = []
+        if enabled_signals is None or "geoclip" in enabled_signals:
+            geoclip_result = await geoclip_prior.run(bundle, context, resolution=4)
+            visual_cells = list((geoclip_result.cell_log_probs or {}).keys())
+            signals_list.append(geoclip_result)
+
         if not visual_cells:
             default_cell = point_to_cell(48.8566, 2.3522, 4)
             visual_cells = [default_cell]
 
         # 2b. OCR text extraction
-        ocr_result = await ocr_text.run(bundle, context)
         ocr_tokens = []
-        if ocr_result.evidence and ocr_result.evidence.raw_output:
-            ocr_tokens = ocr_result.evidence.raw_output.get("tokens", [])
+        if enabled_signals is None or "ocr_text" in enabled_signals:
+            ocr_result = await ocr_text.run(bundle, context)
+            if ocr_result.evidence and ocr_result.evidence.raw_output:
+                ocr_tokens = ocr_result.evidence.raw_output.get("tokens", [])
+            signals_list.append(ocr_result)
 
         # 2c. Language & script detection (mapped to visual candidate cells)
-        lang_result = await language.run(
-            bundle, context, ocr_tokens=ocr_tokens, candidate_cells=visual_cells
-        )
+        if enabled_signals is None or "language" in enabled_signals:
+            lang_result = await language.run(
+                bundle, context, ocr_tokens=ocr_tokens, candidate_cells=visual_cells
+            )
+            signals_list.append(lang_result)
 
         # 2d. Toponym and brand gazetteer resolution
-        toponym_result = await resolve.run(
-            ocr_tokens=ocr_tokens, ctx=context, candidate_cells=visual_cells
-        )
+        if enabled_signals is None or "toponym" in enabled_signals:
+            toponym_result = await resolve.run(
+                ocr_tokens=ocr_tokens, ctx=context, candidate_cells=visual_cells
+            )
+            signals_list.append(toponym_result)
 
         # 2e. Scene cues (driving side, license plate formats)
-        cues_result = await scene_cues.run(bundle, context, candidate_cells=visual_cells)
-
-        signals_list = [geoclip_result, ocr_result, lang_result, toponym_result, cues_result]
+        if enabled_signals is None or "scene_cues" in enabled_signals:
+            cues_result = await scene_cues.run(bundle, context, candidate_cells=visual_cells)
+            signals_list.append(cues_result)
 
         # ---------------------------------------------------------
         # STAGE 3: Probabilistic Spatial Fusion Engine
@@ -238,18 +252,26 @@ class GeolocationPipeline:
             "ML-only prediction: location is approximate.",
         ]
 
+        # Evidences from non-geoclip, non-landmask signals that actually produced findings
+        non_geoclip_evidences = [e for e in evidences if e.name not in ["geoclip", "land_mask"]]
+
         if top_prob < 0.02:
             granularity = GranularityLevel.COUNTRY
             granularity_reason = GranularityReason.LOW_CONFIDENCE
             warnings.append(
                 "Flat posterior distribution (max probability < 2%): location uncertainty is global."
             )
-        elif top_prob < 0.25:
+        elif top_prob < context.min_posterior_threshold or len(non_geoclip_evidences) == 0:
             granularity = GranularityLevel.COUNTRY
             granularity_reason = GranularityReason.LOW_CONFIDENCE
-            warnings.append(
-                "Low confidence visual match: degraded to broad country level due to uncertainty."
-            )
+            if len(non_geoclip_evidences) == 0:
+                warnings.append(
+                    "Single visual signal only (no corroborating multimodal signals fired): degraded to country level."
+                )
+            else:
+                warnings.append(
+                    f"Posterior probability ({top_prob:.1%}) below threshold ({context.min_posterior_threshold:.1%}): degraded to country level."
+                )
         elif top_prob < 0.50:
             granularity = GranularityLevel.REGION
             granularity_reason = GranularityReason.LOW_CONFIDENCE
@@ -306,6 +328,7 @@ class GeolocationPipeline:
             best=coarse_best_coord,
             address=address,
             candidates=coarse_candidates,
+            other_probability=fusion_out.get("other_prob"),
             heatmap=heatmap,
             confidence_radius_km=calibrated_radius_km,
             confidence_level=0.90,

@@ -30,18 +30,9 @@ def load_cues_config() -> Dict[str, Any]:
 def analyze_scene_heuristics(
     image_bundle: ImageBundle,
 ) -> Dict[str, Any]:
-    """Extract visual cues: aspect ratios of dominant rectangular regions and color features."""
-    w, h = image_bundle.width, image_bundle.height
-    cues_detected = {}
-
-    # Heuristic 1: Image aspect ratio & orientation
-    img_aspect = w / max(h, 1)
-
-    # Heuristic 2: Check for vehicle / road plate cues if bounding boxes available
-    # For baseline offline mode, identify if aspect ratio indicates standard panoramic streetview vs handheld
-    if img_aspect >= 1.6:
-        cues_detected["scene_type"] = "landscape_streetview"
-
+    """Extract visual cues: vehicle driving side, infrastructure markers, and road fixtures."""
+    # Aspect ratio cue removed per requirements (do not infer location from photo framing/aspect ratio)
+    cues_detected: Dict[str, Any] = {}
     return cues_detected
 
 

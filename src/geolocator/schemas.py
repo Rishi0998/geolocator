@@ -90,6 +90,12 @@ class Prediction(BaseModel):
         max_length=5,
         description="Top-5 candidate locations ranked by posterior probability",
     )
+    other_probability: Optional[float] = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+        description="True remaining posterior probability mass not covered by top candidate clusters",
+    )
     heatmap: List[HeatmapCell] = Field(
         default_factory=list, description="Sparse probability heatmap over spatial cells"
     )
@@ -148,6 +154,16 @@ class Context(BaseModel):
         default=200.0,
         ge=0.0,
         description="Non-Maximum Suppression radius in km to prevent duplicate proximate candidates",
+    )
+    min_posterior_threshold: float = Field(
+        default=0.25,
+        ge=0.0,
+        le=1.0,
+        description="Posterior probability threshold below which granularity degrades to country/low_confidence",
+    )
+    active_signals: Optional[List[str]] = Field(
+        default=None,
+        description="Optional whitelist of active signals to evaluate (e.g. ['geoclip'] for Phase 1 baseline)",
     )
     time_hint: Optional[str] = Field(default=None, description="Optional ISO timestamp hint")
     region_hint: Optional[str] = Field(

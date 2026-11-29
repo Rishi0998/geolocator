@@ -1,7 +1,7 @@
 {
-  "phase": "phase2_results",
-  "timestamp": 1795929883.6028218,
-  "holdout_results": [
+  "phase": "phase2_evaluation",
+  "timestamp": 1795931052.7919085,
+  "evaluations": [
     {
       "filename": "tokyo_plane.jpeg",
       "expected": {
@@ -10,197 +10,84 @@
         "lat": 35.6895,
         "lon": 139.6917
       },
-      "phase1_baseline_distance_km": 17662.05,
-      "phase2": {
-        "latency_ms": 13249.69,
+      "phase1_baseline_file": {
+        "filename": "tokyo_plane.jpeg",
+        "expected": {
+          "country": "Japan",
+          "region": "Tokyo area",
+          "center_lat": 35.6895,
+          "center_lon": 139.6917
+        },
+        "latency_ms": 37416.57,
         "timings": {
-          "model_load_ms": 6245.05,
-          "inference_ms": 6944.82,
-          "total_ms": 13247.2
+          "model_load_ms": 5496.04,
+          "inference_ms": 31886.87,
+          "total_ms": 37416.47
         },
         "granularity": "country",
         "granularity_reason": "low_confidence",
         "confidence_radius_km": 450.0,
         "best_prediction": {
-          "lat": -35.0,
-          "lon": 143.0,
-          "address": "35.00\u00b0 S, 143.00\u00b0 E (Approximate Region)",
-          "distance_km_to_expected": 7867.81
+          "lat": -16.0,
+          "lon": -49.0,
+          "address": "16.00\u00b0 S, 49.00\u00b0 W (Approximate Region)",
+          "distance_km_to_expected": 17662.05
         },
-        "candidates": [
+        "top_candidates": [
           {
             "rank": 1,
-            "lat": -35.0,
-            "lon": 143.0,
-            "prob": 0.1038,
-            "source": "geoclip+language",
-            "distance_km_to_expected": 7867.81
+            "lat": -16.0,
+            "lon": -49.0,
+            "prob": 0.0085,
+            "source": "fusion",
+            "distance_km_to_expected": 17662.05
           },
           {
             "rank": 2,
-            "lat": 37.0,
-            "lon": 22.0,
-            "prob": 0.1337,
-            "source": "geoclip+language",
-            "distance_km_to_expected": 9691.04
+            "lat": -16.0,
+            "lon": -49.0,
+            "prob": 0.0085,
+            "source": "fusion",
+            "distance_km_to_expected": 17662.05
           },
           {
             "rank": 3,
-            "lat": 63.0,
-            "lon": -117.0,
-            "prob": 0.0494,
-            "source": "geoclip+language",
-            "distance_km_to_expected": 7140.86
+            "lat": -16.0,
+            "lon": -49.0,
+            "prob": 0.0085,
+            "source": "fusion",
+            "distance_km_to_expected": 17662.05
           },
           {
             "rank": 4,
-            "lat": 49.0,
-            "lon": 9.0,
-            "prob": 0.0816,
-            "source": "geoclip+language",
-            "distance_km_to_expected": 9414.94
+            "lat": -16.0,
+            "lon": -48.0,
+            "prob": 0.0085,
+            "source": "fusion",
+            "distance_km_to_expected": 17696.56
           },
           {
             "rank": 5,
-            "lat": 38.0,
-            "lon": 20.0,
-            "prob": 0.027,
-            "source": "geoclip+language",
-            "distance_km_to_expected": 9738.93
+            "lat": -16.0,
+            "lon": -49.0,
+            "prob": 0.0085,
+            "source": "fusion",
+            "distance_km_to_expected": 17662.05
           }
         ],
         "evidences": [
           {
             "name": "geoclip",
-            "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-34.94\u00b0, 142.92\u00b0) across 1 image crops.",
+            "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-16.03\u00b0, -48.93\u00b0) across 6 image crops.",
             "weight": 0.8,
             "raw_output": {
               "mode": "real",
               "configured_mode": "real",
-              "top_cell": "84be433ffffffff",
-              "evaluated_cells_count": 146,
-              "multi_crop_count": 1,
-              "model_load_ms": 4589.58,
-              "inference_ms": 4869.19
-            }
-          },
-          {
-            "name": "ocr_text",
-            "description": "OCR extracted 4 text tokens: '84V', 'N86B4V', '\u7fbd\u7530', '\u8a13\u7df4\u98db\u884c\u5834'",
-            "weight": 0.6,
-            "raw_output": {
-              "tokens": [
-                {
-                  "text": "84V",
-                  "confidence": 0.999,
-                  "bbox": [
-                    [
-                      168,
-                      392
-                    ],
-                    [
-                      218,
-                      392
-                    ],
-                    [
-                      218,
-                      422
-                    ],
-                    [
-                      168,
-                      422
-                    ]
-                  ]
-                },
-                {
-                  "text": "N86B4V",
-                  "confidence": 0.418,
-                  "bbox": [
-                    [
-                      271,
-                      461
-                    ],
-                    [
-                      399,
-                      461
-                    ],
-                    [
-                      399,
-                      503
-                    ],
-                    [
-                      271,
-                      503
-                    ]
-                  ]
-                },
-                {
-                  "text": "\u7fbd\u7530",
-                  "confidence": 0.434,
-                  "bbox": [
-                    [
-                      952,
-                      424
-                    ],
-                    [
-                      1149,
-                      424
-                    ],
-                    [
-                      1149,
-                      521
-                    ],
-                    [
-                      952,
-                      521
-                    ]
-                  ]
-                },
-                {
-                  "text": "\u8a13\u7df4\u98db\u884c\u5834",
-                  "confidence": 0.735,
-                  "bbox": [
-                    [
-                      886,
-                      510
-                    ],
-                    [
-                      1225,
-                      510
-                    ],
-                    [
-                      1225,
-                      613
-                    ],
-                    [
-                      886,
-                      613
-                    ]
-                  ]
-                }
-              ],
-              "token_count": 4,
-              "model_load_ms": 1655.47,
-              "inference_ms": 2066.97
-            }
-          },
-          {
-            "name": "language",
-            "description": "Detected script 'kanji' and language 'none' indicating probable origin in ['JP', 'CN', 'TW'].",
-            "weight": 0.5,
-            "raw_output": {
-              "detected_script": "kanji",
-              "detected_language": null,
-              "target_countries": [
-                "JP",
-                "CN",
-                "TW"
-              ],
-              "script_ratios": {
-                "kanji": 0.636,
-                "latin": 0.364
-              },
-              "inference_ms": 8.66
+              "top_cell": "84a8c2bffffffff",
+              "evaluated_cells_count": 168,
+              "multi_crop_count": 6,
+              "model_load_ms": 5496.04,
+              "inference_ms": 31886.87
             }
           }
         ],
@@ -208,6 +95,556 @@
           "ML-only prediction: location is approximate.",
           "Low confidence visual match: degraded to broad country level due to uncertainty."
         ]
+      },
+      "runs": {
+        "phase1_1crop": {
+          "latency_ms": 10441.42,
+          "timings": {
+            "model_load_ms": 4996.29,
+            "inference_ms": 5402.81,
+            "total_ms": 10438.61
+          },
+          "granularity": "country",
+          "granularity_reason": "low_confidence",
+          "confidence_radius_km": 450.0,
+          "best": {
+            "lat": 37.0,
+            "lon": 22.0,
+            "address": "37.00\u00b0 N, 22.00\u00b0 E (Approximate Region)",
+            "distance_km": 9691.04
+          },
+          "candidates": [
+            {
+              "rank": 1,
+              "lat": 37.0,
+              "lon": 22.0,
+              "prob": 0.1337,
+              "source": "geoclip",
+              "distance_km": 9691.04
+            },
+            {
+              "rank": 2,
+              "lat": 44.0,
+              "lon": 7.0,
+              "prob": 0.1144,
+              "source": "geoclip",
+              "distance_km": 9949.5
+            },
+            {
+              "rank": 3,
+              "lat": -35.0,
+              "lon": 143.0,
+              "prob": 0.1038,
+              "source": "geoclip",
+              "distance_km": 7867.81
+            },
+            {
+              "rank": 4,
+              "lat": 49.0,
+              "lon": 9.0,
+              "prob": 0.0816,
+              "source": "geoclip",
+              "distance_km": 9414.94
+            },
+            {
+              "rank": 5,
+              "lat": -37.0,
+              "lon": 145.0,
+              "prob": 0.0801,
+              "source": "geoclip",
+              "distance_km": 8101.27
+            }
+          ],
+          "other_probability": 0.4864,
+          "evidences": [
+            {
+              "name": "geoclip",
+              "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-34.94\u00b0, 142.92\u00b0) across 1 image crops.",
+              "weight": 0.8,
+              "raw_output": {
+                "mode": "real",
+                "configured_mode": "real",
+                "top_cell": "84be433ffffffff",
+                "evaluated_cells_count": 146,
+                "multi_crop_count": 1,
+                "model_load_ms": 4996.29,
+                "inference_ms": 5402.81
+              }
+            }
+          ],
+          "warnings": [
+            "ML-only prediction: location is approximate.",
+            "Single visual signal only (no corroborating multimodal signals fired): degraded to country level."
+          ]
+        },
+        "phase1_6crop": {
+          "latency_ms": 29789.39,
+          "timings": {
+            "model_load_ms": 0.0,
+            "inference_ms": 29731.11,
+            "total_ms": 29788.54
+          },
+          "granularity": "country",
+          "granularity_reason": "low_confidence",
+          "confidence_radius_km": 450.0,
+          "best": {
+            "lat": 49.0,
+            "lon": 9.0,
+            "address": "49.00\u00b0 N, 9.00\u00b0 E (Approximate Region)",
+            "distance_km": 9414.94
+          },
+          "candidates": [
+            {
+              "rank": 1,
+              "lat": 49.0,
+              "lon": 9.0,
+              "prob": 0.0944,
+              "source": "geoclip",
+              "distance_km": 9414.94
+            },
+            {
+              "rank": 2,
+              "lat": 37.0,
+              "lon": 22.0,
+              "prob": 0.0853,
+              "source": "geoclip",
+              "distance_km": 9691.04
+            },
+            {
+              "rank": 3,
+              "lat": 49.0,
+              "lon": -123.0,
+              "prob": 0.073,
+              "source": "geoclip",
+              "distance_km": 7575.67
+            },
+            {
+              "rank": 4,
+              "lat": -35.0,
+              "lon": 143.0,
+              "prob": 0.0594,
+              "source": "geoclip",
+              "distance_km": 7867.81
+            },
+            {
+              "rank": 5,
+              "lat": 44.0,
+              "lon": 12.0,
+              "prob": 0.052,
+              "source": "geoclip",
+              "distance_km": 9701.34
+            }
+          ],
+          "other_probability": 0.6359,
+          "evidences": [
+            {
+              "name": "geoclip",
+              "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-34.94\u00b0, 142.92\u00b0) across 6 image crops.",
+              "weight": 0.8,
+              "raw_output": {
+                "mode": "real",
+                "configured_mode": "real",
+                "top_cell": "84be433ffffffff",
+                "evaluated_cells_count": 266,
+                "multi_crop_count": 6,
+                "model_load_ms": 0.0,
+                "inference_ms": 29731.11
+              }
+            }
+          ],
+          "warnings": [
+            "ML-only prediction: location is approximate.",
+            "Single visual signal only (no corroborating multimodal signals fired): degraded to country level."
+          ]
+        },
+        "phase2_1crop": {
+          "latency_ms": 9302.74,
+          "timings": {
+            "model_load_ms": 1839.84,
+            "inference_ms": 7413.67,
+            "total_ms": 9301.88
+          },
+          "granularity": "city",
+          "granularity_reason": "privacy",
+          "confidence_radius_km": 25.0,
+          "best": {
+            "lat": 35.5,
+            "lon": 139.89,
+            "address": "35.50\u00b0 N, 139.89\u00b0 E (Approximate Region)",
+            "distance_km": 27.67
+          },
+          "candidates": [
+            {
+              "rank": 1,
+              "lat": 35.5,
+              "lon": 139.89,
+              "prob": 0.8301,
+              "source": "language+toponym+toponym+language",
+              "distance_km": 27.67
+            },
+            {
+              "rank": 2,
+              "lat": 35.63,
+              "lon": 137.63,
+              "prob": 0.1168,
+              "source": "language",
+              "distance_km": 186.38
+            },
+            {
+              "rank": 3,
+              "lat": 34.34,
+              "lon": 135.85,
+              "prob": 0.0531,
+              "source": "language",
+              "distance_km": 380.65
+            },
+            {
+              "rank": 4,
+              "lat": 37.05,
+              "lon": 22.29,
+              "prob": 0.0,
+              "source": "geoclip+language+toponym",
+              "distance_km": 9668.62
+            },
+            {
+              "rank": 5,
+              "lat": 43.71,
+              "lon": 7.2,
+              "prob": 0.0,
+              "source": "geoclip+language+toponym",
+              "distance_km": 9965.76
+            }
+          ],
+          "other_probability": 0.0,
+          "evidences": [
+            {
+              "name": "geoclip",
+              "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-34.94\u00b0, 142.92\u00b0) across 1 image crops.",
+              "weight": 0.8,
+              "raw_output": {
+                "mode": "real",
+                "configured_mode": "real",
+                "top_cell": "84be433ffffffff",
+                "evaluated_cells_count": 146,
+                "multi_crop_count": 1,
+                "model_load_ms": 0.0,
+                "inference_ms": 5116.63
+              }
+            },
+            {
+              "name": "ocr_text",
+              "description": "OCR extracted 3 text tokens: 'N86B4V', '\u7fbd\u7530', '\u8a13\u7df4\u98db\u884c\u5834'",
+              "weight": 0.6,
+              "raw_output": {
+                "tokens": [
+                  {
+                    "text": "N86B4V",
+                    "confidence": 0.418,
+                    "bbox": [
+                      [
+                        271,
+                        461
+                      ],
+                      [
+                        399,
+                        461
+                      ],
+                      [
+                        399,
+                        503
+                      ],
+                      [
+                        271,
+                        503
+                      ]
+                    ]
+                  },
+                  {
+                    "text": "\u7fbd\u7530",
+                    "confidence": 0.434,
+                    "bbox": [
+                      [
+                        952,
+                        424
+                      ],
+                      [
+                        1149,
+                        424
+                      ],
+                      [
+                        1149,
+                        521
+                      ],
+                      [
+                        952,
+                        521
+                      ]
+                    ]
+                  },
+                  {
+                    "text": "\u8a13\u7df4\u98db\u884c\u5834",
+                    "confidence": 0.735,
+                    "bbox": [
+                      [
+                        886,
+                        510
+                      ],
+                      [
+                        1225,
+                        510
+                      ],
+                      [
+                        1225,
+                        613
+                      ],
+                      [
+                        886,
+                        613
+                      ]
+                    ]
+                  }
+                ],
+                "token_count": 3,
+                "model_load_ms": 1839.84,
+                "inference_ms": 2279.93
+              }
+            },
+            {
+              "name": "language",
+              "description": "Detected script 'kanji' and language 'none' indicating probable origin in ['JP', 'CN', 'TW'].",
+              "weight": 0.5,
+              "raw_output": {
+                "detected_script": "kanji",
+                "detected_language": null,
+                "target_countries": [
+                  "JP",
+                  "CN",
+                  "TW"
+                ],
+                "script_ratios": {
+                  "kanji": 0.7,
+                  "latin": 0.3
+                },
+                "inference_ms": 7.99
+              }
+            },
+            {
+              "name": "toponym",
+              "description": "Resolved toponym 'Haneda' (match score: 100) centered near (35.55\u00b0, 139.78\u00b0) with radius \u00b180 km.",
+              "weight": 0.8,
+              "raw_output": {
+                "resolved_entity": "Haneda",
+                "type": "toponym",
+                "score": 100.0,
+                "country": "JP",
+                "target_coords": [
+                  35.5494,
+                  139.7798
+                ],
+                "radius_km": 80.0,
+                "inference_ms": 9.12
+              }
+            }
+          ],
+          "warnings": [
+            "ML-only prediction: location is approximate.",
+            "Street-level granularity withheld for privacy (ownership/permission not confirmed)."
+          ]
+        },
+        "phase2_6crop": {
+          "latency_ms": 31779.68,
+          "timings": {
+            "model_load_ms": 0.01,
+            "inference_ms": 31699.39,
+            "total_ms": 31778.28
+          },
+          "granularity": "city",
+          "granularity_reason": "privacy",
+          "confidence_radius_km": 25.0,
+          "best": {
+            "lat": 35.5,
+            "lon": 139.89,
+            "address": "35.50\u00b0 N, 139.89\u00b0 E (Approximate Region)",
+            "distance_km": 27.67
+          },
+          "candidates": [
+            {
+              "rank": 1,
+              "lat": 35.5,
+              "lon": 139.89,
+              "prob": 0.8301,
+              "source": "language+toponym+toponym+language",
+              "distance_km": 27.67
+            },
+            {
+              "rank": 2,
+              "lat": 36.33,
+              "lon": 137.65,
+              "prob": 0.0956,
+              "source": "language",
+              "distance_km": 196.97
+            },
+            {
+              "rank": 3,
+              "lat": 34.7,
+              "lon": 135.21,
+              "prob": 0.0743,
+              "source": "language",
+              "distance_km": 421.8
+            },
+            {
+              "rank": 4,
+              "lat": 48.82,
+              "lon": 8.75,
+              "prob": 0.0,
+              "source": "geoclip+language+toponym",
+              "distance_km": 9441.97
+            },
+            {
+              "rank": 5,
+              "lat": 37.05,
+              "lon": 22.29,
+              "prob": 0.0,
+              "source": "geoclip+language+toponym",
+              "distance_km": 9668.62
+            }
+          ],
+          "other_probability": 0.0,
+          "evidences": [
+            {
+              "name": "geoclip",
+              "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-34.94\u00b0, 142.92\u00b0) across 6 image crops.",
+              "weight": 0.8,
+              "raw_output": {
+                "mode": "real",
+                "configured_mode": "real",
+                "top_cell": "84be433ffffffff",
+                "evaluated_cells_count": 266,
+                "multi_crop_count": 6,
+                "model_load_ms": 0.0,
+                "inference_ms": 29361.53
+              }
+            },
+            {
+              "name": "ocr_text",
+              "description": "OCR extracted 3 text tokens: 'N86B4V', '\u7fbd\u7530', '\u8a13\u7df4\u98db\u884c\u5834'",
+              "weight": 0.6,
+              "raw_output": {
+                "tokens": [
+                  {
+                    "text": "N86B4V",
+                    "confidence": 0.418,
+                    "bbox": [
+                      [
+                        271,
+                        461
+                      ],
+                      [
+                        399,
+                        461
+                      ],
+                      [
+                        399,
+                        503
+                      ],
+                      [
+                        271,
+                        503
+                      ]
+                    ]
+                  },
+                  {
+                    "text": "\u7fbd\u7530",
+                    "confidence": 0.434,
+                    "bbox": [
+                      [
+                        952,
+                        424
+                      ],
+                      [
+                        1149,
+                        424
+                      ],
+                      [
+                        1149,
+                        521
+                      ],
+                      [
+                        952,
+                        521
+                      ]
+                    ]
+                  },
+                  {
+                    "text": "\u8a13\u7df4\u98db\u884c\u5834",
+                    "confidence": 0.735,
+                    "bbox": [
+                      [
+                        886,
+                        510
+                      ],
+                      [
+                        1225,
+                        510
+                      ],
+                      [
+                        1225,
+                        613
+                      ],
+                      [
+                        886,
+                        613
+                      ]
+                    ]
+                  }
+                ],
+                "token_count": 3,
+                "model_load_ms": 0.01,
+                "inference_ms": 2298.14
+              }
+            },
+            {
+              "name": "language",
+              "description": "Detected script 'kanji' and language 'none' indicating probable origin in ['JP', 'CN', 'TW'].",
+              "weight": 0.5,
+              "raw_output": {
+                "detected_script": "kanji",
+                "detected_language": null,
+                "target_countries": [
+                  "JP",
+                  "CN",
+                  "TW"
+                ],
+                "script_ratios": {
+                  "kanji": 0.7,
+                  "latin": 0.3
+                },
+                "inference_ms": 18.2
+              }
+            },
+            {
+              "name": "toponym",
+              "description": "Resolved toponym 'Haneda' (match score: 100) centered near (35.55\u00b0, 139.78\u00b0) with radius \u00b180 km.",
+              "weight": 0.8,
+              "raw_output": {
+                "resolved_entity": "Haneda",
+                "type": "toponym",
+                "score": 100.0,
+                "country": "JP",
+                "target_coords": [
+                  35.5494,
+                  139.7798
+                ],
+                "radius_km": 80.0,
+                "inference_ms": 21.52
+              }
+            }
+          ],
+          "warnings": [
+            "ML-only prediction: location is approximate.",
+            "Street-level granularity withheld for privacy (ownership/permission not confirmed)."
+          ]
+        }
       }
     },
     {
@@ -218,61 +655,365 @@
         "lat": 40.758,
         "lon": -73.9855
       },
-      "phase1_baseline_distance_km": 6817.63,
-      "phase2": {
-        "latency_ms": 5793.17,
+      "phase1_baseline_file": {
+        "filename": "nysc_manhattan.jpeg",
+        "expected": {
+          "country": "United States",
+          "region": "New York City (Manhattan)",
+          "center_lat": 40.758,
+          "center_lon": -73.9855
+        },
+        "latency_ms": 33450.34,
         "timings": {
           "model_load_ms": 0.0,
-          "inference_ms": 4563.87,
-          "total_ms": 5792.16
+          "inference_ms": 33432.67,
+          "total_ms": 33450.26
         },
-        "granularity": "city",
-        "granularity_reason": "privacy",
-        "confidence_radius_km": 120.0,
+        "granularity": "country",
+        "granularity_reason": "low_confidence",
+        "confidence_radius_km": 450.0,
         "best_prediction": {
-          "lat": 49.84,
-          "lon": 8.85,
-          "address": "49.84\u00b0 N, 8.85\u00b0 E (Approximate Region)",
-          "distance_km_to_expected": 6221.67
+          "lat": -16.0,
+          "lon": -49.0,
+          "address": "16.00\u00b0 S, 49.00\u00b0 W (Approximate Region)",
+          "distance_km_to_expected": 6817.63
         },
-        "candidates": [
+        "top_candidates": [
           {
             "rank": 1,
-            "lat": 49.84,
-            "lon": 8.85,
-            "prob": 0.7054,
-            "source": "geoclip",
-            "distance_km_to_expected": 6221.67
+            "lat": -16.0,
+            "lon": -49.0,
+            "prob": 0.0087,
+            "source": "fusion",
+            "distance_km_to_expected": 6817.63
           },
           {
             "rank": 2,
-            "lat": -34.94,
-            "lon": 142.92,
-            "prob": 0.2946,
-            "source": "geoclip",
-            "distance_km_to_expected": 16735.81
+            "lat": 52.0,
+            "lon": 0.0,
+            "prob": 0.0087,
+            "source": "fusion",
+            "distance_km_to_expected": 5556.98
+          },
+          {
+            "rank": 3,
+            "lat": -16.0,
+            "lon": -49.0,
+            "prob": 0.0087,
+            "source": "fusion",
+            "distance_km_to_expected": 6817.63
+          },
+          {
+            "rank": 4,
+            "lat": -16.0,
+            "lon": -49.0,
+            "prob": 0.0087,
+            "source": "fusion",
+            "distance_km_to_expected": 6817.63
+          },
+          {
+            "rank": 5,
+            "lat": 51.0,
+            "lon": -0.0,
+            "prob": 0.0087,
+            "source": "fusion",
+            "distance_km_to_expected": 5592.16
           }
         ],
         "evidences": [
           {
             "name": "geoclip",
-            "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (49.84\u00b0, 8.85\u00b0) across 1 image crops.",
+            "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (-19.17\u00b0, -40.07\u00b0) across 6 image crops.",
             "weight": 0.8,
             "raw_output": {
               "mode": "real",
               "configured_mode": "real",
-              "top_cell": "841fae3ffffffff",
-              "evaluated_cells_count": 24,
-              "multi_crop_count": 1,
+              "top_cell": "84a8917ffffffff",
+              "evaluated_cells_count": 139,
+              "multi_crop_count": 6,
               "model_load_ms": 0.0,
-              "inference_ms": 4563.87
+              "inference_ms": 33432.67
             }
           }
         ],
         "warnings": [
           "ML-only prediction: location is approximate.",
-          "Street-level granularity withheld for privacy (ownership/permission not confirmed)."
+          "Low confidence visual match: degraded to broad country level due to uncertainty."
         ]
+      },
+      "runs": {
+        "phase1_1crop": {
+          "latency_ms": 4822.49,
+          "timings": {
+            "model_load_ms": 0.0,
+            "inference_ms": 4807.13,
+            "total_ms": 4821.1
+          },
+          "granularity": "country",
+          "granularity_reason": "low_confidence",
+          "confidence_radius_km": 120.0,
+          "best": {
+            "lat": 50.0,
+            "lon": 9.0,
+            "address": "50.00\u00b0 N, 9.00\u00b0 E (Approximate Region)",
+            "distance_km": 6223.92
+          },
+          "candidates": [
+            {
+              "rank": 1,
+              "lat": 50.0,
+              "lon": 9.0,
+              "prob": 0.7054,
+              "source": "geoclip",
+              "distance_km": 6223.92
+            },
+            {
+              "rank": 2,
+              "lat": -35.0,
+              "lon": 143.0,
+              "prob": 0.2946,
+              "source": "geoclip",
+              "distance_km": 16731.62
+            }
+          ],
+          "other_probability": 0.0,
+          "evidences": [
+            {
+              "name": "geoclip",
+              "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (49.84\u00b0, 8.85\u00b0) across 1 image crops.",
+              "weight": 0.8,
+              "raw_output": {
+                "mode": "real",
+                "configured_mode": "real",
+                "top_cell": "841fae3ffffffff",
+                "evaluated_cells_count": 24,
+                "multi_crop_count": 1,
+                "model_load_ms": 0.0,
+                "inference_ms": 4807.13
+              }
+            }
+          ],
+          "warnings": [
+            "ML-only prediction: location is approximate.",
+            "Single visual signal only (no corroborating multimodal signals fired): degraded to country level."
+          ]
+        },
+        "phase1_6crop": {
+          "latency_ms": 29663.83,
+          "timings": {
+            "model_load_ms": 0.0,
+            "inference_ms": 29633.75,
+            "total_ms": 29662.74
+          },
+          "granularity": "country",
+          "granularity_reason": "low_confidence",
+          "confidence_radius_km": 450.0,
+          "best": {
+            "lat": 45.0,
+            "lon": 7.0,
+            "address": "45.00\u00b0 N, 7.00\u00b0 E (Approximate Region)",
+            "distance_km": 6331.06
+          },
+          "candidates": [
+            {
+              "rank": 1,
+              "lat": 45.0,
+              "lon": 7.0,
+              "prob": 0.1012,
+              "source": "geoclip",
+              "distance_km": 6331.06
+            },
+            {
+              "rank": 2,
+              "lat": 50.0,
+              "lon": 9.0,
+              "prob": 0.099,
+              "source": "geoclip",
+              "distance_km": 6223.92
+            },
+            {
+              "rank": 3,
+              "lat": -24.0,
+              "lon": -52.0,
+              "prob": 0.0862,
+              "source": "geoclip",
+              "distance_km": 7550.86
+            },
+            {
+              "rank": 4,
+              "lat": -30.0,
+              "lon": -52.0,
+              "prob": 0.0751,
+              "source": "geoclip",
+              "distance_km": 8187.19
+            },
+            {
+              "rank": 5,
+              "lat": -35.0,
+              "lon": 143.0,
+              "prob": 0.0715,
+              "source": "geoclip",
+              "distance_km": 16731.62
+            }
+          ],
+          "other_probability": 0.567,
+          "evidences": [
+            {
+              "name": "geoclip",
+              "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (49.84\u00b0, 8.85\u00b0) across 6 image crops.",
+              "weight": 0.8,
+              "raw_output": {
+                "mode": "real",
+                "configured_mode": "real",
+                "top_cell": "841fae3ffffffff",
+                "evaluated_cells_count": 214,
+                "multi_crop_count": 6,
+                "model_load_ms": 0.0,
+                "inference_ms": 29633.75
+              }
+            }
+          ],
+          "warnings": [
+            "ML-only prediction: location is approximate.",
+            "Single visual signal only (no corroborating multimodal signals fired): degraded to country level."
+          ]
+        },
+        "phase2_1crop": {
+          "latency_ms": 6842.75,
+          "timings": {
+            "model_load_ms": 0.0,
+            "inference_ms": 4945.95,
+            "total_ms": 6841.97
+          },
+          "granularity": "country",
+          "granularity_reason": "low_confidence",
+          "confidence_radius_km": 120.0,
+          "best": {
+            "lat": 50.0,
+            "lon": 9.0,
+            "address": "50.00\u00b0 N, 9.00\u00b0 E (Approximate Region)",
+            "distance_km": 6223.92
+          },
+          "candidates": [
+            {
+              "rank": 1,
+              "lat": 50.0,
+              "lon": 9.0,
+              "prob": 0.7054,
+              "source": "geoclip",
+              "distance_km": 6223.92
+            },
+            {
+              "rank": 2,
+              "lat": -35.0,
+              "lon": 143.0,
+              "prob": 0.2946,
+              "source": "geoclip",
+              "distance_km": 16731.62
+            }
+          ],
+          "other_probability": 0.0,
+          "evidences": [
+            {
+              "name": "geoclip",
+              "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (49.84\u00b0, 8.85\u00b0) across 1 image crops.",
+              "weight": 0.8,
+              "raw_output": {
+                "mode": "real",
+                "configured_mode": "real",
+                "top_cell": "841fae3ffffffff",
+                "evaluated_cells_count": 24,
+                "multi_crop_count": 1,
+                "model_load_ms": 0.0,
+                "inference_ms": 4945.95
+              }
+            }
+          ],
+          "warnings": [
+            "ML-only prediction: location is approximate.",
+            "Single visual signal only (no corroborating multimodal signals fired): degraded to country level."
+          ]
+        },
+        "phase2_6crop": {
+          "latency_ms": 40435.0,
+          "timings": {
+            "model_load_ms": 0.0,
+            "inference_ms": 39116.37,
+            "total_ms": 40434.1
+          },
+          "granularity": "country",
+          "granularity_reason": "low_confidence",
+          "confidence_radius_km": 450.0,
+          "best": {
+            "lat": 45.0,
+            "lon": 7.0,
+            "address": "45.00\u00b0 N, 7.00\u00b0 E (Approximate Region)",
+            "distance_km": 6331.06
+          },
+          "candidates": [
+            {
+              "rank": 1,
+              "lat": 45.0,
+              "lon": 7.0,
+              "prob": 0.1012,
+              "source": "geoclip",
+              "distance_km": 6331.06
+            },
+            {
+              "rank": 2,
+              "lat": 50.0,
+              "lon": 9.0,
+              "prob": 0.099,
+              "source": "geoclip",
+              "distance_km": 6223.92
+            },
+            {
+              "rank": 3,
+              "lat": -24.0,
+              "lon": -52.0,
+              "prob": 0.0862,
+              "source": "geoclip",
+              "distance_km": 7550.86
+            },
+            {
+              "rank": 4,
+              "lat": -30.0,
+              "lon": -52.0,
+              "prob": 0.0751,
+              "source": "geoclip",
+              "distance_km": 8187.19
+            },
+            {
+              "rank": 5,
+              "lat": -35.0,
+              "lon": 143.0,
+              "prob": 0.0715,
+              "source": "geoclip",
+              "distance_km": 16731.62
+            }
+          ],
+          "other_probability": 0.567,
+          "evidences": [
+            {
+              "name": "geoclip",
+              "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (49.84\u00b0, 8.85\u00b0) across 6 image crops.",
+              "weight": 0.8,
+              "raw_output": {
+                "mode": "real",
+                "configured_mode": "real",
+                "top_cell": "841fae3ffffffff",
+                "evaluated_cells_count": 214,
+                "multi_crop_count": 6,
+                "model_load_ms": 0.0,
+                "inference_ms": 39116.37
+              }
+            }
+          ],
+          "warnings": [
+            "ML-only prediction: location is approximate.",
+            "Single visual signal only (no corroborating multimodal signals fired): degraded to country level."
+          ]
+        }
       }
     }
   ]

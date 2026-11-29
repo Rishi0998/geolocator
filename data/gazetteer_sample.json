@@ -11,6 +11,17 @@
     "population": 8336599
   },
   {
+    "geoname_id": 1862590,
+    "name": "Haneda",
+    "ascii_name": "Haneda",
+    "alt_names": "羽田,Hanedakuko,羽田空港,Tokyo Haneda,Ota Haneda",
+    "lat": 35.5494,
+    "lon": 139.7798,
+    "country_code": "JP",
+    "admin1": "Tokyo",
+    "population": 250000
+  },
+  {
     "geoname_id": 5128581,
     "name": "New York City",
     "ascii_name": "New York City",
