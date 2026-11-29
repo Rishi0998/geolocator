@@ -41,39 +41,68 @@ class ToponymResolver:
         self.brands = load_brands_config()
 
     def match_brands(self, tokens: List[str], cutoff: float = 75.0) -> Optional[Dict[str, Any]]:
-        """Match token strings against known regional retail brands and chains with partial matching."""
+        """Match token strings against known regional retail brands and chains.
+
+        Generic Levenshtein edit-distance policy:
+        - Exact substring match: 100% confidence.
+        - Short acronyms (<= 4 chars, e.g. 'nysc'): maximum Levenshtein edit distance = 1.
+        - Medium names (5-8 chars): maximum Levenshtein edit distance = 1.
+        - Longer names (> 8 chars, e.g. 'sports club'): maximum Levenshtein edit distance = 2 or similarity ratio >= 80%.
+        - Metro-area radius applied for regional chains (e.g. 100 km for NYSC).
+        - No hardcoded OCR misread aliases (e.g. fbsc, fnsc, nsc) are permitted.
+        """
         combined_text = " ".join(tokens).lower()
 
         for brand_id, meta in self.brands.items():
             aliases = meta.get("aliases", [brand_id])
             for alias in aliases:
-                # 1. Fast substring check
-                if alias in combined_text or any(alias in t.lower() for t in tokens):
+                alias_lower = alias.lower()
+                # 1. Exact substring check in combined text or individual tokens
+                if alias_lower in combined_text or any(alias_lower in t.lower() for t in tokens):
                     return {
                         "type": "brand",
                         "id": brand_id,
                         "name": meta.get("name", brand_id),
                         "country": meta.get("country"),
                         "centroid": meta.get("centroid"),
-                        "radius_km": meta.get("radius_km", 200.0),
+                        "radius_km": meta.get("radius_km", 100.0),
                         "score": 100.0,
                     }
-                # 2. Per-token and combined fuzzy matching
+
+                # 2. Generic Levenshtein edit-distance matching
+                max_edit = 1 if len(alias_lower) <= 8 else 2
                 for t in tokens:
                     clean_t = t.lower().strip()
-                    score_part = float(rapidfuzz.fuzz.partial_ratio(alias, clean_t))
-                    score_ratio = float(rapidfuzz.fuzz.ratio(alias, clean_t))
-                    score = max(score_part, score_ratio)
-                    if score >= cutoff:
+                    if not clean_t:
+                        continue
+                    edit_dist = rapidfuzz.distance.Levenshtein.distance(alias_lower, clean_t)
+                    if edit_dist <= max_edit:
+                        sim = 100.0 * (1.0 - edit_dist / max(len(alias_lower), len(clean_t)))
                         return {
                             "type": "brand",
                             "id": brand_id,
                             "name": meta.get("name", brand_id),
                             "country": meta.get("country"),
                             "centroid": meta.get("centroid"),
-                            "radius_km": meta.get("radius_km", 200.0),
-                            "score": score,
+                            "radius_km": meta.get("radius_km", 100.0),
+                            "score": sim,
                         }
+
+                    # Multi-word alias partial match
+                    if len(alias_lower) > 5:
+                        score_part = float(rapidfuzz.fuzz.partial_ratio(alias_lower, clean_t))
+                        score_ratio = float(rapidfuzz.fuzz.ratio(alias_lower, clean_t))
+                        score = max(score_part, score_ratio)
+                        if score >= cutoff:
+                            return {
+                                "type": "brand",
+                                "id": brand_id,
+                                "name": meta.get("name", brand_id),
+                                "country": meta.get("country"),
+                                "centroid": meta.get("centroid"),
+                                "radius_km": meta.get("radius_km", 100.0),
+                                "score": score,
+                            }
         return None
 
     def query_gazetteer_fts(self, token: str, cutoff: float = 80.0) -> Optional[Dict[str, Any]]:

@@ -84,11 +84,19 @@ class Prediction(BaseModel):
     """Complete, calibrated geolocation prediction output."""
 
     best: Coordinate = Field(..., description="Best-guess coordinate")
+    raw_best: Optional[Coordinate] = Field(
+        default=None,
+        description="Uncoarsened raw top-1 coordinate prior to privacy/granularity rounding",
+    )
     address: Optional[str] = Field(default=None, description="Reverse-geocoded address summary")
     candidates: List[Candidate] = Field(
         default_factory=list,
         max_length=5,
         description="Top-5 candidate locations ranked by posterior probability",
+    )
+    raw_candidates: Optional[List[Candidate]] = Field(
+        default=None,
+        description="Uncoarsened candidate locations prior to privacy/granularity rounding",
     )
     other_probability: Optional[float] = Field(
         default=None,

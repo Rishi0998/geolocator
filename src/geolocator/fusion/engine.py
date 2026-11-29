@@ -145,10 +145,26 @@ class FusionEngine:
                         cell_sources.append(sig.name)
             src_str = deduplicate_source_label("+".join(cell_sources)) if cell_sources else "fusion"
 
+            # Preserve sub-cell coordinate accuracy from GeoCLIP or toponym signals
+            sub_coords = None
+            for sig in signals:
+                if sig.evidence and sig.evidence.raw_output:
+                    cbg = sig.evidence.raw_output.get("cell_best_gps", {})
+                    if c_id in cbg:
+                        sub_coords = (float(cbg[c_id][0]), float(cbg[c_id][1]))
+                        break
+                    if sig.name == "toponym" and sig.evidence.raw_output.get("target_coords"):
+                        tc = sig.evidence.raw_output["target_coords"]
+                        sub_coords = (float(tc[0]), float(tc[1]))
+                        break
+
+            final_lat = sub_coords[0] if sub_coords is not None else c_lat
+            final_lon = sub_coords[1] if sub_coords is not None else c_lon
+
             raw_candidates.append(
                 Candidate(
-                    lat=round(c_lat, 4),
-                    lon=round(c_lon, 4),
+                    lat=round(final_lat, 4),
+                    lon=round(final_lon, 4),
                     prob=p_val,
                     source=src_str,
                     cell_id=c_id,

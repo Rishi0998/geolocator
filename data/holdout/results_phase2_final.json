@@ -1,0 +1,124 @@
+{
+  "tokyo_plane": {
+    "image_id": "tokyo_plane",
+    "landmark": "Haneda Airport, Tokyo, Japan",
+    "ground_truth": [
+      35.5494,
+      139.7798
+    ],
+    "raw_best": [
+      35.4373,
+      139.4513
+    ],
+    "raw_error_km": 32.25,
+    "final_best": [
+      35.4,
+      139.5
+    ],
+    "final_error_km": 30.3,
+    "granularity": "region",
+    "granularity_reason": "low_confidence",
+    "confidence_radius_km": 120.0,
+    "top_probability": 0.4009,
+    "other_probability": 0.0305,
+    "deterministic_twice_run": true,
+    "evidences": [
+      {
+        "name": "geoclip",
+        "weight": 0.8,
+        "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (35.44\u00b0, 139.45\u00b0) across 1 image crops."
+      },
+      {
+        "name": "ocr_text",
+        "weight": 0.6,
+        "description": "OCR extracted 1 text tokens: 'N86B4V'"
+      },
+      {
+        "name": "language",
+        "weight": 0.5,
+        "description": "Detected script 'latin' and language 'none' indicating probable origin in []."
+      }
+    ],
+    "candidates": [
+      {
+        "lat": 35.4,
+        "lon": 139.5,
+        "prob": 0.4009,
+        "source": "geoclip"
+      },
+      {
+        "lat": 34.5,
+        "lon": 135.4,
+        "prob": 0.2792,
+        "source": "geoclip"
+      },
+      {
+        "lat": 33.4,
+        "lon": 130.5,
+        "prob": 0.1329,
+        "source": "geoclip"
+      },
+      {
+        "lat": 37.3,
+        "lon": 140.4,
+        "prob": 0.1236,
+        "source": "geoclip"
+      },
+      {
+        "lat": 43.1,
+        "lon": 141.4,
+        "prob": 0.0329,
+        "source": "geoclip"
+      }
+    ],
+    "warnings": [
+      "ML-only prediction: location is approximate.",
+      "Medium confidence visual match: degraded to regional administrative boundary."
+    ],
+    "latency_ms": 29349.5
+  },
+  "nysc_manhattan": {
+    "image_id": "nysc_manhattan",
+    "landmark": "Midtown Manhattan, New York, US",
+    "ground_truth": [
+      40.7589,
+      -73.9851
+    ],
+    "raw_best": [
+      40.7514,
+      -73.9682
+    ],
+    "raw_error_km": 1.65,
+    "final_best": [
+      41.0,
+      -74.0
+    ],
+    "final_error_km": 26.84,
+    "granularity": "country",
+    "granularity_reason": "low_confidence",
+    "confidence_radius_km": 25.0,
+    "top_probability": 1.0,
+    "other_probability": 0.0,
+    "deterministic_twice_run": true,
+    "evidences": [
+      {
+        "name": "geoclip",
+        "weight": 0.8,
+        "description": "GeoCLIP visual prior (real mode) matched top candidate cluster centered near (40.75\u00b0, -73.97\u00b0) across 1 image crops."
+      }
+    ],
+    "candidates": [
+      {
+        "lat": 41.0,
+        "lon": -74.0,
+        "prob": 1.0,
+        "source": "geoclip"
+      }
+    ],
+    "warnings": [
+      "ML-only prediction: location is approximate.",
+      "Single visual signal only (no corroborating multimodal signals fired): degraded to country level."
+    ],
+    "latency_ms": 3237.3
+  }
+}

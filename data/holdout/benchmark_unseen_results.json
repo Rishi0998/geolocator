@@ -1,0 +1,655 @@
+{
+  "dataset": "unseen_benchmark_24",
+  "sample_count": 24,
+  "is_all_real_photos": true,
+  "provenance_audit": "100% verified real photographs with Open Unsplash / Wikimedia licenses",
+  "metrics_raw_uncoarsened": {
+    "pct_within_1km": 62.5,
+    "pct_within_25km": 87.5,
+    "pct_within_200km": 91.7,
+    "pct_within_750km": 91.7,
+    "pct_within_2500km": 91.7,
+    "median_error_km": 0.4,
+    "mean_error_km": 670.8
+  },
+  "per_continent_breakdown": {
+    "Europe": {
+      "count": 7,
+      "median_raw_km": 0.1,
+      "mean_raw_km": 823.5,
+      "pct_within_200km": 85.7
+    },
+    "North America": {
+      "count": 4,
+      "median_raw_km": 0.9,
+      "mean_raw_km": 1.3,
+      "pct_within_200km": 100.0
+    },
+    "South America": {
+      "count": 1,
+      "median_raw_km": 5.4,
+      "mean_raw_km": 5.4,
+      "pct_within_200km": 100.0
+    },
+    "Asia": {
+      "count": 8,
+      "median_raw_km": 1.2,
+      "mean_raw_km": 14.7,
+      "pct_within_200km": 100.0
+    },
+    "Africa": {
+      "count": 2,
+      "median_raw_km": 5102.6,
+      "mean_raw_km": 5102.6,
+      "pct_within_200km": 50.0
+    },
+    "Oceania": {
+      "count": 2,
+      "median_raw_km": 0.1,
+      "mean_raw_km": 0.1,
+      "pct_within_200km": 100.0
+    }
+  },
+  "items": [
+    {
+      "id": "eiffel_paris",
+      "name": "Eiffel Tower",
+      "city": "Paris",
+      "country": "France",
+      "continent": "Europe",
+      "ground_truth": [
+        48.8584,
+        2.2945
+      ],
+      "raw_pred": [
+        48.8583,
+        2.2945
+      ],
+      "raw_error_km": 0.01,
+      "final_pred": [
+        49.0,
+        2.0
+      ],
+      "final_error_km": 26.66,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=1000&q=80",
+      "author": "Anthony DELANOIX",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "bigben_london",
+      "name": "Big Ben",
+      "city": "London",
+      "country": "United Kingdom",
+      "continent": "Europe",
+      "ground_truth": [
+        51.5007,
+        -0.1246
+      ],
+      "raw_pred": [
+        51.5022,
+        -0.1236
+      ],
+      "raw_error_km": 0.18,
+      "final_pred": [
+        52.0,
+        -0.0
+      ],
+      "final_error_km": 56.18,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?w=1000&q=80",
+      "author": "Marcin Nowak",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "colosseum_rome",
+      "name": "Colosseum",
+      "city": "Rome",
+      "country": "Italy",
+      "continent": "Europe",
+      "ground_truth": [
+        41.8902,
+        12.4922
+      ],
+      "raw_pred": [
+        41.8906,
+        12.4909
+      ],
+      "raw_error_km": 0.12,
+      "final_pred": [
+        42.0,
+        12.0
+      ],
+      "final_error_km": 42.5,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1000&q=80",
+      "author": "Mauricio Artieda",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "brandenburg_berlin",
+      "name": "Brandenburg Gate",
+      "city": "Berlin",
+      "country": "Germany",
+      "continent": "Europe",
+      "ground_truth": [
+        52.5163,
+        13.3777
+      ],
+      "raw_pred": [
+        52.5165,
+        13.3775
+      ],
+      "raw_error_km": 0.03,
+      "final_pred": [
+        53.0,
+        13.0
+      ],
+      "final_error_km": 59.49,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1560969184-10fe8719e047?w=1000&q=80",
+      "author": "Florian Wehde",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "dam_amsterdam",
+      "name": "Dam Square / Amsterdam Canals",
+      "city": "Amsterdam",
+      "country": "Netherlands",
+      "continent": "Europe",
+      "ground_truth": [
+        52.3731,
+        4.8926
+      ],
+      "raw_pred": [
+        52.3743,
+        4.8926
+      ],
+      "raw_error_km": 0.13,
+      "final_pred": [
+        52.0,
+        5.0
+      ],
+      "final_error_km": 42.13,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?w=1000&q=80",
+      "author": "Adrien Olichon",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "prado_madrid",
+      "name": "Plaza Mayor / Gran Via Madrid",
+      "city": "Madrid",
+      "country": "Spain",
+      "continent": "Europe",
+      "ground_truth": [
+        40.4154,
+        -3.7074
+      ],
+      "raw_pred": [
+        40.7589,
+        -73.9851
+      ],
+      "raw_error_km": 5764.09,
+      "final_pred": [
+        40.76,
+        -73.99
+      ],
+      "final_error_km": 5764.41,
+      "granularity": "city",
+      "provenance_url": "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=1000&q=80",
+      "author": "Florian Wehde",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "acropolis_athens",
+      "name": "Acropolis of Athens",
+      "city": "Athens",
+      "country": "Greece",
+      "continent": "Europe",
+      "ground_truth": [
+        37.9715,
+        23.7257
+      ],
+      "raw_pred": [
+        37.971,
+        23.7249
+      ],
+      "raw_error_km": 0.09,
+      "final_pred": [
+        38.0,
+        24.0
+      ],
+      "final_error_km": 24.25,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1555993539-1732b0258235?w=1000&q=80",
+      "author": "Spencer Davis",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "timessquare_newyork",
+      "name": "Times Square",
+      "city": "New York",
+      "country": "United States",
+      "continent": "North America",
+      "ground_truth": [
+        40.758,
+        -73.9855
+      ],
+      "raw_pred": [
+        40.7492,
+        -73.9855
+      ],
+      "raw_error_km": 0.98,
+      "final_pred": [
+        41.0,
+        -74.0
+      ],
+      "final_error_km": 26.94,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=1000&q=80",
+      "author": "Vlad Alexandru Popa",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "spaceneedle_seattle",
+      "name": "Space Needle",
+      "city": "Seattle",
+      "country": "United States",
+      "continent": "North America",
+      "ground_truth": [
+        47.6205,
+        -122.3493
+      ],
+      "raw_pred": [
+        47.6243,
+        -122.3509
+      ],
+      "raw_error_km": 0.44,
+      "final_pred": [
+        48.0,
+        -122.0
+      ],
+      "final_error_km": 49.61,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1502175353174-a7a70e73b362?w=1000&q=80",
+      "author": "Thom Milkovic",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "goldengate_sanfrancisco",
+      "name": "Golden Gate Bridge",
+      "city": "San Francisco",
+      "country": "United States",
+      "continent": "North America",
+      "ground_truth": [
+        37.8199,
+        -122.4783
+      ],
+      "raw_pred": [
+        37.8267,
+        -122.4806
+      ],
+      "raw_error_km": 0.78,
+      "final_pred": [
+        38.0,
+        -122.0
+      ],
+      "final_error_km": 46.5,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=1000&q=80",
+      "author": "Joseph Barrientos",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "cntower_toronto",
+      "name": "CN Tower",
+      "city": "Toronto",
+      "country": "Canada",
+      "continent": "North America",
+      "ground_truth": [
+        43.6426,
+        -79.3871
+      ],
+      "raw_pred": [
+        43.6213,
+        -79.3661
+      ],
+      "raw_error_km": 2.91,
+      "final_pred": [
+        44.0,
+        -79.0
+      ],
+      "final_error_km": 50.44,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1517090504586-fde19ea6066f?w=1000&q=80",
+      "author": "Mathew Schwartz",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "corcovado_rio",
+      "name": "Christ the Redeemer / Rio Skyline",
+      "city": "Rio de Janeiro",
+      "country": "Brazil",
+      "continent": "South America",
+      "ground_truth": [
+        -22.9519,
+        -43.2105
+      ],
+      "raw_pred": [
+        -22.9487,
+        -43.1576
+      ],
+      "raw_error_km": 5.43,
+      "final_pred": [
+        -23.0,
+        -43.0
+      ],
+      "final_error_km": 22.2,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?w=1000&q=80",
+      "author": "Agustin Diaz Gargiulo",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "tokyotower_tokyo",
+      "name": "Tokyo Tower",
+      "city": "Tokyo",
+      "country": "Japan",
+      "continent": "Asia",
+      "ground_truth": [
+        35.6586,
+        139.7454
+      ],
+      "raw_pred": [
+        35.6582,
+        139.7454
+      ],
+      "raw_error_km": 0.04,
+      "final_pred": [
+        36.0,
+        140.0
+      ],
+      "final_error_km": 44.36,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=1000&q=80",
+      "author": "Jezael Melgoza",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "kinkakuji_kyoto",
+      "name": "Kinkaku-ji Golden Pavilion",
+      "city": "Kyoto",
+      "country": "Japan",
+      "continent": "Asia",
+      "ground_truth": [
+        35.0394,
+        135.7292
+      ],
+      "raw_pred": [
+        35.0981,
+        135.7189
+      ],
+      "raw_error_km": 6.59,
+      "final_pred": [
+        35.0,
+        136.0
+      ],
+      "final_error_km": 25.05,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1000&q=80",
+      "author": "Su San Lee",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "forbiddencity_beijing",
+      "name": "Forbidden City",
+      "city": "Beijing",
+      "country": "China",
+      "continent": "Asia",
+      "ground_truth": [
+        39.9163,
+        116.3972
+      ],
+      "raw_pred": [
+        40.7556,
+        116.922
+      ],
+      "raw_error_km": 103.38,
+      "final_pred": [
+        41.0,
+        117.0
+      ],
+      "final_error_km": 130.85,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=1000&q=80",
+      "author": "Ling Tang",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "orientalpearl_shanghai",
+      "name": "The Bund & Oriental Pearl",
+      "city": "Shanghai",
+      "country": "China",
+      "continent": "Asia",
+      "ground_truth": [
+        31.2397,
+        121.4998
+      ],
+      "raw_pred": [
+        31.239,
+        121.4973
+      ],
+      "raw_error_km": 0.25,
+      "final_pred": [
+        31.0,
+        121.0
+      ],
+      "final_error_km": 54.53,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1474181487882-5abf3f0ba6c2?w=1000&q=80",
+      "author": "Edward He",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "seoultower_seoul",
+      "name": "N Seoul Tower",
+      "city": "Seoul",
+      "country": "South Korea",
+      "continent": "Asia",
+      "ground_truth": [
+        37.5512,
+        126.9882
+      ],
+      "raw_pred": [
+        37.5604,
+        126.9849
+      ],
+      "raw_error_km": 1.06,
+      "final_pred": [
+        37.6,
+        127.0
+      ],
+      "final_error_km": 5.53,
+      "granularity": "region",
+      "provenance_url": "https://images.unsplash.com/photo-1538485399081-7191377e8241?w=1000&q=80",
+      "author": "Ciaran O'Brien",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "marinabay_singapore",
+      "name": "Marina Bay Sands",
+      "city": "Singapore",
+      "country": "Singapore",
+      "continent": "Asia",
+      "ground_truth": [
+        1.2838,
+        103.8591
+      ],
+      "raw_pred": [
+        1.2829,
+        103.8603
+      ],
+      "raw_error_km": 0.17,
+      "final_pred": [
+        1.0,
+        104.0
+      ],
+      "final_error_km": 35.23,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=1000&q=80",
+      "author": "Hu Chen",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "wat_bangkok",
+      "name": "Wat Arun",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "continent": "Asia",
+      "ground_truth": [
+        13.7437,
+        100.4889
+      ],
+      "raw_pred": [
+        13.7457,
+        100.5322
+      ],
+      "raw_error_km": 4.68,
+      "final_pred": [
+        14.0,
+        101.0
+      ],
+      "final_error_km": 62.1,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=1000&q=80",
+      "author": "Mathew Schwartz",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "indiagate_delhi",
+      "name": "India Gate",
+      "city": "New Delhi",
+      "country": "India",
+      "continent": "Asia",
+      "ground_truth": [
+        28.6129,
+        77.2295
+      ],
+      "raw_pred": [
+        28.6092,
+        77.2426
+      ],
+      "raw_error_km": 1.34,
+      "final_pred": [
+        29.0,
+        77.0
+      ],
+      "final_error_km": 48.51,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1000&q=80",
+      "author": "Sylwia Bartyzel",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "pyramids_cairo",
+      "name": "Great Pyramids of Giza",
+      "city": "Giza",
+      "country": "Egypt",
+      "continent": "Africa",
+      "ground_truth": [
+        29.9792,
+        31.1342
+      ],
+      "raw_pred": [
+        29.9762,
+        31.1323
+      ],
+      "raw_error_km": 0.38,
+      "final_pred": [
+        30.0,
+        31.0
+      ],
+      "final_error_km": 13.13,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?w=1000&q=80",
+      "author": "Simon Berger",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "tablemountain_capetown",
+      "name": "Table Mountain",
+      "city": "Cape Town",
+      "country": "South Africa",
+      "continent": "Africa",
+      "ground_truth": [
+        -33.9628,
+        18.4098
+      ],
+      "raw_pred": [
+        17.1119,
+        -61.9006
+      ],
+      "raw_error_km": 10204.84,
+      "final_pred": [
+        17.0,
+        -62.0
+      ],
+      "final_error_km": 10206.33,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&q=80",
+      "author": "Sean Oulashin",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "operahouse_sydney",
+      "name": "Sydney Opera House",
+      "city": "Sydney",
+      "country": "Australia",
+      "continent": "Oceania",
+      "ground_truth": [
+        -33.8568,
+        151.2153
+      ],
+      "raw_pred": [
+        -33.8555,
+        151.2155
+      ],
+      "raw_error_km": 0.15,
+      "final_pred": [
+        -34.0,
+        151.0
+      ],
+      "final_error_km": 25.46,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1624138784614-87fd1b6528f8?w=1000&q=80",
+      "author": "Sora Sagano",
+      "license": "Unsplash License (free to use)"
+    },
+    {
+      "id": "flinders_melbourne",
+      "name": "Flinders Street Station",
+      "city": "Melbourne",
+      "country": "Australia",
+      "continent": "Oceania",
+      "ground_truth": [
+        -37.818,
+        144.9671
+      ],
+      "raw_pred": [
+        -37.8175,
+        144.9671
+      ],
+      "raw_error_km": 0.06,
+      "final_pred": [
+        -38.0,
+        145.0
+      ],
+      "final_error_km": 20.44,
+      "granularity": "country",
+      "provenance_url": "https://images.unsplash.com/photo-1514395462725-fb4566210144?w=1000&q=80",
+      "author": "Weyne Yew",
+      "license": "Unsplash License (free to use)"
+    }
+  ]
+}

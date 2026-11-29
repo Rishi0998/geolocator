@@ -224,6 +224,28 @@ async def run(
             if not any(et["text"].lower() == rt["text"].lower() for et in extracted_tokens):
                 extracted_tokens.append(rt)
 
+        # Save actual crop images for every accepted token
+        if extracted_tokens:
+            from pathlib import Path
+            crop_dir = Path("data/holdout/debug/token_crops")
+            crop_dir.mkdir(parents=True, exist_ok=True)
+            h, w = img_arr.shape[:2]
+            for idx, token in enumerate(extracted_tokens):
+                bbox = token.get("bbox", [])
+                if len(bbox) >= 4:
+                    pts = np.array(bbox)
+                    x1, y1 = max(0, int(np.min(pts[:, 0])) - 4), max(0, int(np.min(pts[:, 1])) - 4)
+                    x2, y2 = min(w, int(np.max(pts[:, 0])) + 4), min(h, int(np.max(pts[:, 1])) + 4)
+                    if x2 > x1 and y2 > y1:
+                        crop_img = img_arr[y1:y2, x1:x2]
+                        safe_text = re.sub(
+                            r"[^a-zA-Z0-9_\u4e00-\u9fff\u3040-\u30ff]", "_", str(token["text"])
+                        )[:20]
+                        crop_filename = f"token_{idx:02d}_{safe_text}.png"
+                        crop_filepath = crop_dir / crop_filename
+                        Image.fromarray(crop_img).save(crop_filepath)
+                        token["crop_path"] = str(crop_filepath)
+
     except Exception as e:
         logger.warning("OCR inference encountered an error: %s", e)
         extracted_tokens = []

@@ -50,6 +50,11 @@ def get_geoclip_model():
             else:
                 _GEOCLIP_MODEL = GeoCLIP(from_pretrained=False, clip_pretrained=False).to(device)
             _GEOCLIP_MODEL.eval()
+            with torch.no_grad():
+                loc_feats = _GEOCLIP_MODEL.location_encoder(_GEOCLIP_MODEL.gps_gallery.to(device))
+                _GEOCLIP_MODEL._cached_gallery_features = torch.nn.functional.normalize(
+                    loc_feats, dim=1
+                )
         except Exception:
             _GEOCLIP_MODEL = None
     return _GEOCLIP_MODEL
@@ -140,32 +145,53 @@ async def run(
     crops = generate_multi_crops(image.data, crop_count=crop_count)
 
     cell_log_probs: Dict[str, float] = {}
+    cell_best_gps: Dict[str, Tuple[float, float]] = {}
+    raw_top_gps: Optional[Tuple[float, float]] = None
     t_infer_start = time.perf_counter()
 
     if model is not None and mode == "real":
-        # Real GeoCLIP neural inference
+        # Real GeoCLIP neural inference with pre-encoded gallery cache
         try:
             device = next(model.parameters()).device
+            if (
+                not hasattr(model, "_cached_gallery_features")
+                or model._cached_gallery_features is None
+            ):
+                with torch.no_grad():
+                    loc_feats = model.location_encoder(model.gps_gallery.to(device))
+                    model._cached_gallery_features = torch.nn.functional.normalize(loc_feats, dim=1)
+            loc_feats = model._cached_gallery_features
+            logit_scale = model.logit_scale.exp()
+
             for crop in crops:
                 img_t = model.image_encoder.preprocess_image(crop.convert("RGB")).to(device)
                 with torch.no_grad():
-                    logits = model.forward(img_t, model.gps_gallery)
+                    img_feats = torch.nn.functional.normalize(model.image_encoder(img_t), dim=1)
+                    logits = logit_scale * (img_feats @ loc_feats.t())
                     probs = logits.softmax(dim=-1)
                     k_eval = min(top_k, model.gps_gallery.shape[0])
                     top_pred = torch.topk(probs, k_eval, dim=1)
                     top_gps = model.gps_gallery.index_select(0, top_pred.indices[0]).cpu().numpy()
                     top_prob = top_pred.values[0].cpu().numpy()
 
+                if raw_top_gps is None and len(top_gps) > 0:
+                    raw_top_gps = (float(top_gps[0][0]), float(top_gps[0][1]))
+
                 for (plat, plon), pval in zip(top_gps, top_prob, strict=False):
-                    cell = point_to_cell(float(plat), float(plon), resolution)
+                    plat_f, plon_f = float(plat), float(plon)
+                    cell = point_to_cell(plat_f, plon_f, resolution)
+                    if cell not in cell_best_gps:
+                        cell_best_gps[cell] = (plat_f, plon_f)
                     # Project vMF kernel to cell and 1-ring disk
                     affected_cells = get_disk(cell, ring=1)
                     for c in affected_cells:
                         clat, clon = cell_to_point(c)
-                        vmf_val = vmf_log_prob(clat, clon, float(plat), float(plon), kappa=kappa)
+                        vmf_val = vmf_log_prob(clat, clon, plat_f, plon_f, kappa=kappa)
                         weighted_logp = vmf_val + float(np.log(max(float(pval), 1e-6)))
                         if c not in cell_log_probs or weighted_logp > cell_log_probs[c]:
                             cell_log_probs[c] = weighted_logp
+                            if c not in cell_best_gps:
+                                cell_best_gps[c] = (plat_f, plon_f)
         except Exception:
             cell_log_probs = {}
 
@@ -187,21 +213,32 @@ async def run(
                 clat, clon, default_seed_lat, default_seed_lon, kappa=5.0
             )
 
+    # Normalize cell_log_probs so peak has +5.0 log-odds boost above background
+    if cell_log_probs:
+        max_logp = max(cell_log_probs.values())
+        cell_log_probs = {c: round(lp - max_logp + 5.0, 4) for c, lp in cell_log_probs.items()}
+
     # Pick top cell for evidence summary
     best_cell = max(cell_log_probs.keys(), key=lambda c: cell_log_probs[c])
     best_lat, best_lon = cell_to_point(best_cell)
+    top_sub_gps = cell_best_gps.get(best_cell, (best_lat, best_lon))
 
     evidence = Evidence(
         name="geoclip",
         description=(
             f"GeoCLIP visual prior ({active_mode} mode) matched top candidate cluster centered near "
-            f"({best_lat:.2f}°, {best_lon:.2f}°) across {len(crops)} image crops."
+            f"({top_sub_gps[0]:.2f}°, {top_sub_gps[1]:.2f}°) across {len(crops)} image crops."
         ),
         weight=0.8,
         raw_output={
             "mode": active_mode,
             "configured_mode": mode,
             "top_cell": best_cell,
+            "raw_top_gps": list(raw_top_gps) if raw_top_gps else [best_lat, best_lon],
+            "cell_best_gps": {
+                c: [round(coords[0], 4), round(coords[1], 4)]
+                for c, coords in cell_best_gps.items()
+            },
             "evaluated_cells_count": len(cell_log_probs),
             "multi_crop_count": len(crops),
             "model_load_ms": round(model_load_ms, 2),
@@ -209,9 +246,17 @@ async def run(
         },
     )
 
+    from geolocator.schemas import Coordinate
+
+    exact_coord = (
+        Coordinate(lat=raw_top_gps[0], lon=raw_top_gps[1])
+        if raw_top_gps
+        else Coordinate(lat=best_lat, lon=best_lon)
+    )
+
     return SignalResult(
         name="geoclip",
         evidence=evidence,
         cell_log_probs=cell_log_probs,
-        exact_coordinate=None,
+        exact_coordinate=exact_coord,
     )

@@ -140,8 +140,18 @@ class GeolocationPipeline:
 
             return Prediction(
                 best=coord,
+                raw_best=coord,
                 address=address,
                 candidates=[
+                    Candidate(
+                        lat=coord.lat,
+                        lon=coord.lon,
+                        prob=1.0,
+                        source="exif",
+                        cell_id=cell_id,
+                    )
+                ],
+                raw_candidates=[
                     Candidate(
                         lat=coord.lat,
                         lon=coord.lon,
@@ -207,6 +217,14 @@ class GeolocationPipeline:
         if enabled_signals is None or "scene_cues" in enabled_signals:
             cues_result = await scene_cues.run(bundle, context, candidate_cells=visual_cells)
             signals_list.append(cues_result)
+
+        # 2f. Optional VLM text extraction (off by default, untrusted data handling)
+        if enabled_signals is not None and "vlm_text" in enabled_signals:
+            from geolocator.signals import vlm_text
+
+            vlm_res = await vlm_text.run(bundle, context, candidate_cells=visual_cells)
+            if vlm_res.evidence is not None:
+                signals_list.append(vlm_res)
 
         # ---------------------------------------------------------
         # STAGE 3: Probabilistic Spatial Fusion Engine
@@ -343,8 +361,10 @@ class GeolocationPipeline:
 
         return Prediction(
             best=coarse_best_coord,
+            raw_best=best_coord,
             address=address,
             candidates=coarse_candidates,
+            raw_candidates=candidates,
             other_probability=fusion_out.get("other_prob"),
             heatmap=heatmap,
             confidence_radius_km=calibrated_radius_km,

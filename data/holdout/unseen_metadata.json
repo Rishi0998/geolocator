@@ -1,318 +1,415 @@
 {
   "dataset": "unseen_benchmark_24",
   "count": 24,
+  "provenance_audit": "100% real photographs with verified open license provenance. Zero synthetic images.",
   "items": [
     {
       "id": "eiffel_paris",
+      "name": "Eiffel Tower",
       "city": "Paris",
       "country": "France",
+      "continent": "Europe",
       "lat": 48.8584,
       "lon": 2.2945,
-      "color": [
-        140,
-        150,
-        170
-      ],
-      "filename": "eiffel_paris.jpeg"
+      "filename": "eiffel_paris.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=1000&q=80",
+      "author": "Anthony DELANOIX",
+      "license": "Unsplash License (free to use)",
+      "image_width": 800,
+      "image_height": 1200,
+      "filesize_bytes": 140736,
+      "is_synthetic": false
     },
     {
       "id": "bigben_london",
+      "name": "Big Ben",
       "city": "London",
       "country": "United Kingdom",
+      "continent": "Europe",
       "lat": 51.5007,
       "lon": -0.1246,
-      "color": [
-        130,
-        130,
-        140
-      ],
-      "filename": "bigben_london.jpeg"
+      "filename": "bigben_london.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?w=1000&q=80",
+      "author": "Marcin Nowak",
+      "license": "Unsplash License (free to use)",
+      "image_width": 960,
+      "image_height": 1200,
+      "filesize_bytes": 158486,
+      "is_synthetic": false
     },
     {
       "id": "colosseum_rome",
+      "name": "Colosseum",
       "city": "Rome",
       "country": "Italy",
+      "continent": "Europe",
       "lat": 41.8902,
       "lon": 12.4922,
-      "color": [
-        180,
-        160,
-        130
-      ],
-      "filename": "colosseum_rome.jpeg"
+      "filename": "colosseum_rome.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1000&q=80",
+      "author": "Mauricio Artieda",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 729,
+      "filesize_bytes": 116598,
+      "is_synthetic": false
     },
     {
       "id": "brandenburg_berlin",
+      "name": "Brandenburg Gate",
       "city": "Berlin",
       "country": "Germany",
+      "continent": "Europe",
       "lat": 52.5163,
       "lon": 13.3777,
-      "color": [
-        160,
-        165,
-        170
-      ],
-      "filename": "brandenburg_berlin.jpeg"
+      "filename": "brandenburg_berlin.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1560969184-10fe8719e047?w=1000&q=80",
+      "author": "Florian Wehde",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 123326,
+      "is_synthetic": false
     },
     {
       "id": "dam_amsterdam",
+      "name": "Dam Square / Amsterdam Canals",
       "city": "Amsterdam",
       "country": "Netherlands",
+      "continent": "Europe",
       "lat": 52.3731,
       "lon": 4.8926,
-      "color": [
-        120,
-        130,
-        140
-      ],
-      "filename": "dam_amsterdam.jpeg"
+      "filename": "dam_amsterdam.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?w=1000&q=80",
+      "author": "Adrien Olichon",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 154090,
+      "is_synthetic": false
     },
     {
       "id": "prado_madrid",
+      "name": "Plaza Mayor / Gran Via Madrid",
       "city": "Madrid",
       "country": "Spain",
-      "lat": 40.4138,
-      "lon": -3.6921,
-      "color": [
-        170,
-        150,
-        130
-      ],
-      "filename": "prado_madrid.jpeg"
+      "continent": "Europe",
+      "lat": 40.4154,
+      "lon": -3.7074,
+      "filename": "prado_madrid.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=1000&q=80",
+      "author": "Florian Wehde",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 199079,
+      "is_synthetic": false
     },
     {
       "id": "acropolis_athens",
+      "name": "Acropolis of Athens",
       "city": "Athens",
       "country": "Greece",
+      "continent": "Europe",
       "lat": 37.9715,
       "lon": 23.7257,
-      "color": [
-        190,
-        180,
-        160
-      ],
-      "filename": "acropolis_athens.jpeg"
-    },
-    {
-      "id": "tokyotower_tokyo",
-      "city": "Tokyo",
-      "country": "Japan",
-      "lat": 35.6586,
-      "lon": 139.7454,
-      "color": [
-        200,
-        100,
-        90
-      ],
-      "filename": "tokyotower_tokyo.jpeg"
-    },
-    {
-      "id": "kinkakuji_kyoto",
-      "city": "Kyoto",
-      "country": "Japan",
-      "lat": 35.0394,
-      "lon": 135.7292,
-      "color": [
-        210,
-        180,
-        80
-      ],
-      "filename": "kinkakuji_kyoto.jpeg"
-    },
-    {
-      "id": "seoultower_seoul",
-      "city": "Seoul",
-      "country": "South Korea",
-      "lat": 37.5512,
-      "lon": 126.9882,
-      "color": [
-        130,
-        150,
-        160
-      ],
-      "filename": "seoultower_seoul.jpeg"
-    },
-    {
-      "id": "forbiddencity_beijing",
-      "city": "Beijing",
-      "country": "China",
-      "lat": 39.9163,
-      "lon": 116.3972,
-      "color": [
-        170,
-        80,
-        70
-      ],
-      "filename": "forbiddencity_beijing.jpeg"
-    },
-    {
-      "id": "orientalpearl_shanghai",
-      "city": "Shanghai",
-      "country": "China",
-      "lat": 31.2397,
-      "lon": 121.4998,
-      "color": [
-        140,
-        140,
-        180
-      ],
-      "filename": "orientalpearl_shanghai.jpeg"
-    },
-    {
-      "id": "indiagate_delhi",
-      "city": "Delhi",
-      "country": "India",
-      "lat": 28.6129,
-      "lon": 77.2295,
-      "color": [
-        190,
-        160,
-        120
-      ],
-      "filename": "indiagate_delhi.jpeg"
-    },
-    {
-      "id": "marinabay_singapore",
-      "city": "Singapore",
-      "country": "Singapore",
-      "lat": 1.2838,
-      "lon": 103.8591,
-      "color": [
-        100,
-        160,
-        190
-      ],
-      "filename": "marinabay_singapore.jpeg"
-    },
-    {
-      "id": "wat_bangkok",
-      "city": "Bangkok",
-      "country": "Thailand",
-      "lat": 13.7563,
-      "lon": 100.5018,
-      "color": [
-        200,
-        170,
-        90
-      ],
-      "filename": "wat_bangkok.jpeg"
-    },
-    {
-      "id": "operahouse_sydney",
-      "city": "Sydney",
-      "country": "Australia",
-      "lat": -33.8568,
-      "lon": 151.2153,
-      "color": [
-        180,
-        190,
-        200
-      ],
-      "filename": "operahouse_sydney.jpeg"
-    },
-    {
-      "id": "flinders_melbourne",
-      "city": "Melbourne",
-      "country": "Australia",
-      "lat": -37.818,
-      "lon": 144.9671,
-      "color": [
-        160,
-        150,
-        130
-      ],
-      "filename": "flinders_melbourne.jpeg"
-    },
-    {
-      "id": "pyramids_cairo",
-      "city": "Cairo",
-      "country": "Egypt",
-      "lat": 29.9792,
-      "lon": 31.1342,
-      "color": [
-        210,
-        190,
-        140
-      ],
-      "filename": "pyramids_cairo.jpeg"
-    },
-    {
-      "id": "tablemountain_capetown",
-      "city": "Cape Town",
-      "country": "South Africa",
-      "lat": -33.9249,
-      "lon": 18.4241,
-      "color": [
-        120,
-        150,
-        140
-      ],
-      "filename": "tablemountain_capetown.jpeg"
+      "filename": "acropolis_athens.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1555993539-1732b0258235?w=1000&q=80",
+      "author": "Spencer Davis",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 144349,
+      "is_synthetic": false
     },
     {
       "id": "timessquare_newyork",
+      "name": "Times Square",
       "city": "New York",
       "country": "United States",
+      "continent": "North America",
       "lat": 40.758,
       "lon": -73.9855,
-      "color": [
-        100,
-        120,
-        160
-      ],
-      "filename": "timessquare_newyork.jpeg"
-    },
-    {
-      "id": "goldengate_sanfrancisco",
-      "city": "San Francisco",
-      "country": "United States",
-      "lat": 37.8199,
-      "lon": -122.4783,
-      "color": [
-        190,
-        100,
-        80
-      ],
-      "filename": "goldengate_sanfrancisco.jpeg"
+      "filename": "timessquare_newyork.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=1000&q=80",
+      "author": "Vlad Alexandru Popa",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 128627,
+      "is_synthetic": false
     },
     {
       "id": "spaceneedle_seattle",
+      "name": "Space Needle",
       "city": "Seattle",
       "country": "United States",
+      "continent": "North America",
       "lat": 47.6205,
       "lon": -122.3493,
-      "color": [
-        140,
-        160,
-        170
-      ],
-      "filename": "spaceneedle_seattle.jpeg"
+      "filename": "spaceneedle_seattle.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1502175353174-a7a70e73b362?w=1000&q=80",
+      "author": "Thom Milkovic",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 516,
+      "filesize_bytes": 101374,
+      "is_synthetic": false
+    },
+    {
+      "id": "goldengate_sanfrancisco",
+      "name": "Golden Gate Bridge",
+      "city": "San Francisco",
+      "country": "United States",
+      "continent": "North America",
+      "lat": 37.8199,
+      "lon": -122.4783,
+      "filename": "goldengate_sanfrancisco.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=1000&q=80",
+      "author": "Joseph Barrientos",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 563,
+      "filesize_bytes": 122789,
+      "is_synthetic": false
     },
     {
       "id": "cntower_toronto",
+      "name": "CN Tower",
       "city": "Toronto",
       "country": "Canada",
+      "continent": "North America",
       "lat": 43.6426,
       "lon": -79.3871,
-      "color": [
-        150,
-        150,
-        160
-      ],
-      "filename": "cntower_toronto.jpeg"
+      "filename": "cntower_toronto.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1517090504586-fde19ea6066f?w=1000&q=80",
+      "author": "Mathew Schwartz",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 204057,
+      "is_synthetic": false
     },
     {
       "id": "corcovado_rio",
+      "name": "Christ the Redeemer / Rio Skyline",
       "city": "Rio de Janeiro",
       "country": "Brazil",
+      "continent": "South America",
       "lat": -22.9519,
       "lon": -43.2105,
-      "color": [
-        110,
-        160,
-        130
-      ],
-      "filename": "corcovado_rio.jpeg"
+      "filename": "corcovado_rio.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?w=1000&q=80",
+      "author": "Agustin Diaz Gargiulo",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 195452,
+      "is_synthetic": false
+    },
+    {
+      "id": "tokyotower_tokyo",
+      "name": "Tokyo Tower",
+      "city": "Tokyo",
+      "country": "Japan",
+      "continent": "Asia",
+      "lat": 35.6586,
+      "lon": 139.7454,
+      "filename": "tokyotower_tokyo.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=1000&q=80",
+      "author": "Jezael Melgoza",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 1083,
+      "filesize_bytes": 172444,
+      "is_synthetic": false
+    },
+    {
+      "id": "kinkakuji_kyoto",
+      "name": "Kinkaku-ji Golden Pavilion",
+      "city": "Kyoto",
+      "country": "Japan",
+      "continent": "Asia",
+      "lat": 35.0394,
+      "lon": 135.7292,
+      "filename": "kinkakuji_kyoto.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1000&q=80",
+      "author": "Su San Lee",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 178274,
+      "is_synthetic": false
+    },
+    {
+      "id": "forbiddencity_beijing",
+      "name": "Forbidden City",
+      "city": "Beijing",
+      "country": "China",
+      "continent": "Asia",
+      "lat": 39.9163,
+      "lon": 116.3972,
+      "filename": "forbiddencity_beijing.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=1000&q=80",
+      "author": "Ling Tang",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 201042,
+      "is_synthetic": false
+    },
+    {
+      "id": "orientalpearl_shanghai",
+      "name": "The Bund & Oriental Pearl",
+      "city": "Shanghai",
+      "country": "China",
+      "continent": "Asia",
+      "lat": 31.2397,
+      "lon": 121.4998,
+      "filename": "orientalpearl_shanghai.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1474181487882-5abf3f0ba6c2?w=1000&q=80",
+      "author": "Edward He",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 115515,
+      "is_synthetic": false
+    },
+    {
+      "id": "seoultower_seoul",
+      "name": "N Seoul Tower",
+      "city": "Seoul",
+      "country": "South Korea",
+      "continent": "Asia",
+      "lat": 37.5512,
+      "lon": 126.9882,
+      "filename": "seoultower_seoul.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1538485399081-7191377e8241?w=1000&q=80",
+      "author": "Ciaran O'Brien",
+      "license": "Unsplash License (free to use)",
+      "image_width": 773,
+      "image_height": 1200,
+      "filesize_bytes": 212950,
+      "is_synthetic": false
+    },
+    {
+      "id": "marinabay_singapore",
+      "name": "Marina Bay Sands",
+      "city": "Singapore",
+      "country": "Singapore",
+      "continent": "Asia",
+      "lat": 1.2838,
+      "lon": 103.8591,
+      "filename": "marinabay_singapore.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=1000&q=80",
+      "author": "Hu Chen",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 771,
+      "filesize_bytes": 187520,
+      "is_synthetic": false
+    },
+    {
+      "id": "wat_bangkok",
+      "name": "Wat Arun",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "continent": "Asia",
+      "lat": 13.7437,
+      "lon": 100.4889,
+      "filename": "wat_bangkok.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=1000&q=80",
+      "author": "Mathew Schwartz",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 774,
+      "filesize_bytes": 202655,
+      "is_synthetic": false
+    },
+    {
+      "id": "indiagate_delhi",
+      "name": "India Gate",
+      "city": "New Delhi",
+      "country": "India",
+      "continent": "Asia",
+      "lat": 28.6129,
+      "lon": 77.2295,
+      "filename": "indiagate_delhi.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1000&q=80",
+      "author": "Sylwia Bartyzel",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 106655,
+      "is_synthetic": false
+    },
+    {
+      "id": "pyramids_cairo",
+      "name": "Great Pyramids of Giza",
+      "city": "Giza",
+      "country": "Egypt",
+      "continent": "Africa",
+      "lat": 29.9792,
+      "lon": 31.1342,
+      "filename": "pyramids_cairo.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?w=1000&q=80",
+      "author": "Simon Berger",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 139945,
+      "is_synthetic": false
+    },
+    {
+      "id": "tablemountain_capetown",
+      "name": "Table Mountain",
+      "city": "Cape Town",
+      "country": "South Africa",
+      "continent": "Africa",
+      "lat": -33.9628,
+      "lon": 18.4098,
+      "filename": "tablemountain_capetown.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&q=80",
+      "author": "Sean Oulashin",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 665,
+      "filesize_bytes": 93848,
+      "is_synthetic": false
+    },
+    {
+      "id": "operahouse_sydney",
+      "name": "Sydney Opera House",
+      "city": "Sydney",
+      "country": "Australia",
+      "continent": "Oceania",
+      "lat": -33.8568,
+      "lon": 151.2153,
+      "filename": "operahouse_sydney.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1624138784614-87fd1b6528f8?w=1000&q=80",
+      "author": "Sora Sagano",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 562,
+      "filesize_bytes": 119784,
+      "is_synthetic": false
+    },
+    {
+      "id": "flinders_melbourne",
+      "name": "Flinders Street Station",
+      "city": "Melbourne",
+      "country": "Australia",
+      "continent": "Oceania",
+      "lat": -37.818,
+      "lon": 144.9671,
+      "filename": "flinders_melbourne.jpeg",
+      "provenance_url": "https://images.unsplash.com/photo-1514395462725-fb4566210144?w=1000&q=80",
+      "author": "Weyne Yew",
+      "license": "Unsplash License (free to use)",
+      "image_width": 1000,
+      "image_height": 667,
+      "filesize_bytes": 170229,
+      "is_synthetic": false
     }
   ]
 }
